@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Ground floor dollhouse model</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --scene-bg: #e8ebee;
+        --sky1: #bcd8f0;
+        --sky2: #e9eff1;
+        --sky3: #d9e2cf;
+        --panel: rgba(255, 255, 255, 0.9);
+        --ink: #1c2228;
+        --muted: #59636d;
+        --line: rgba(0, 0, 0, 0.14);
+        --accent: #2a46d9;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --scene-bg: #14171b;
+          --sky1: #1c2a3a;
+          --sky2: #171b20;
+          --sky3: #16191d;
+          --panel: rgba(28, 32, 37, 0.9);
+          --ink: #e7eaee;
+          --muted: #9aa4ae;
+          --line: rgba(255, 255, 255, 0.16);
+          --accent: #7d94ff;
+        }
+      }
+      :root[data-theme="dark"] {
+        --scene-bg: #14171b;
+        --sky1: #1c2a3a;
+        --sky2: #171b20;
+        --sky3: #16191d;
+        --panel: rgba(28, 32, 37, 0.9);
+        --ink: #e7eaee;
+        --muted: #9aa4ae;
+        --line: rgba(255, 255, 255, 0.16);
+        --accent: #7d94ff;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: linear-gradient(
+          180deg,
+          var(--sky1),
+          var(--sky2) 60%,
+          var(--sky3)
+        );
+        color: var(--ink);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        overflow: hidden;
+      }
+      #c {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      #c:active {
+        cursor: grabbing;
+      }
+      .panel {
+        position: fixed;
+        left: 12px;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        max-width: min(300px, calc(100vw - 24px));
+        padding: 12px 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        backdrop-filter: blur(6px);
+      }
+      .panel h1 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .panel p {
+        margin: 0 0 6px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .panel .fl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        color: var(--ink);
+      }
+      .panel label {
+        cursor: pointer;
+      }
+      .panel button {
+        font: inherit;
+        font-size: 12.5px;
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      .panel button:hover {
+        border-color: var(--accent);
+      }
+      .panel button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div class="panel">
+      <h1>Ground floor, dollhouse view</h1>
+      <p>
+        Three floors, walls 9 ft high, 9.5 ft floor to floor. Untick Roof to
+        look inside. Room sizes follow the plan labels; the slanted plot edges
+        are squared off.
+      </p>
+      <p class="fl">
+        <label><input type="checkbox" data-floor="2" checked /> Second</label>
+        <label><input type="checkbox" data-floor="1" checked /> First</label>
+        <label><input type="checkbox" data-floor="0" checked /> Ground</label>
+        <label><input type="checkbox" data-floor="3" checked /> Roof</label>
+        <label><input type="checkbox" data-floor="4" checked /> Site</label>
+      </p>
+      <p>Drag to rotate, scroll or pinch to zoom, right-drag to pan.</p>
+      <button id="reset" type="button">Front view</button>
+      <button id="top" type="button">Dollhouse top view</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+      (function () {
+        const T = THREE;
+        const css = (n) =>
+          getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+        const canvas = document.getElementById("c");
+        const renderer = new T.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+        });
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = T.PCFSoftShadowMap;
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        const scene = new T.Scene();
+        const applyBg = () => {
+          scene.background = null;
+        };
+        applyBg();
+        matchMedia("(prefers-color-scheme: dark)").addEventListener(
+          "change",
+          applyBg,
+        );
+        new MutationObserver(applyBg).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+
+        const camera = new T.PerspectiveCamera(40, 1, 0.5, 500);
+        const controls = new T.OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.minDistance = 12;
+        controls.maxDistance = 140;
+        controls.maxPolarAngle = Math.PI / 2 - 0.03;
+        const TARGET = new T.Vector3(16.5, 9, 17.5);
+        function setView(v) {
+          const k = camera.aspect < 1 ? 1.5 : 1,
+            top = v === "top";
+          controls.target.set(top ? 16.5 : 20, top ? 9 : 14, 17.5);
+          if (top) camera.position.set(16.5, 9 + 62 * k, 17.5 + 44 * k);
+          else camera.position.set(20 + 70 * k, 24 + 8 * k, 17.5 + 36 * k);
+          controls.update();
+        }
+        function resetView() {
+          setView("front");
+        }
+        function resize() {
+          const w = canvas.clientWidth,
+            h = canvas.clientHeight;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        window.addEventListener("resize", resize);
+        resize();
+        resetView();
+        document.getElementById("reset").addEventListener("click", resetView);
+        document
+          .getElementById("top")
+          .addEventListener("click", () => setView("top"));
+
+        scene.add(new T.HemisphereLight(0xffffff, 0x8b9099, 0.62));
+        const sun = new T.DirectionalLight(0xfff1dc, 0.8);
+        sun.position.set(60, 55, 30);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        const sc = sun.shadow.camera;
+        sc.left = -45;
+        sc.right = 45;
+        sc.top = 45;
+        sc.bottom = -45;
+        sc.near = 5;
+        sc.far = 220;
+        sun.shadow.bias = -0.0005;
+        sun.target.position.set(16, 8, 17);
+        scene.add(sun, sun.target);
+
+        // ---------- helpers (units: feet; x east, z south on the sheet, y up) ----------
+        const root = new T.Group();
+        scene.add(root);
+        const G0 = new T.Group(),
+          G1 = new T.Group(),
+          G2 = new T.Group();
+        G1.position.y = 9.5;
+        G2.position.y = 19.0;
+        root.add(G0, G1, G2);
+        let CUR = root;
+        const mat = (c, o) =>
+          new T.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+        const M = {
+          wall: mat(0xf1e9db),
+          sill: mat(0xcfc6b8),
+          toilet: mat(0xc9dfe8),
+          wood: mat(0xd2b58a),
+          lobby: mat(0xdad5ca),
+          kit: mat(0xd9d5cd),
+          stair: mat(0xcbc6bc),
+          step: mat(0xb8b1a5),
+          col: mat(0x2a46d9),
+          sofa: mat(0xb85c50),
+          table: mat(0x8a6a45),
+          dark: mat(0x2b2f33),
+          white: mat(0xf3f3f3),
+          steel: mat(0xb9c0c7),
+          body: mat(0x8a6c50),
+          cab: mat(0xa38b72),
+          ground: mat(0x9db18d, { side: T.DoubleSide }),
+        };
+        const lineMat = new T.LineBasicMaterial({
+          color: 0x7d7468,
+          transparent: true,
+          opacity: 0.2,
+        });
+        function box(x0, x1, y0, y1, z0, z1, m, edge) {
+          const g = new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+          const me = new T.Mesh(g, m);
+          me.castShadow = m !== GL;
+          me.receiveShadow = true;
+          me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+          CUR.add(me);
+          if (edge) {
+            const l = new T.LineSegments(new T.EdgesGeometry(g), lineMat);
+            l.position.copy(me.position);
+            CUR.add(l);
+          }
+          return me;
+        }
+        const H = 9;
+        // wall: long axis is the longer side; openings are [from, to, sill, head] along that axis
+        const GL = new T.MeshLambertMaterial({
+          color: 0xe7c58a,
+          transparent: true,
+          opacity: 0.4,
+          depthWrite: false,
+        });
+        const FR = mat(0x2f2b28),
+          SL = mat(0xe4ddd0),
+          DRF = mat(0x7c5535);
+        function frameOp(horiz, x0, x1, z0, z1, o) {
+          const a = o[0],
+            b = o[1],
+            s = o[2],
+            h = o[3],
+            f = 0.1,
+            zc = (z0 + z1) / 2,
+            xc = (x0 + x1) / 2;
+          if (s > 0) {
+            if (horiz) {
+              box(a, b, s, s + f, z0 - 0.03, z1 + 0.03, FR);
+              box(a, b, h - f, h, z0 - 0.03, z1 + 0.03, FR);
+              box(a, a + f, s, h, z0 - 0.03, z1 + 0.03, FR);
+              box(b - f, b, s, h, z0 - 0.03, z1 + 0.03, FR);
+              if (b - a > 2.5)
+                box(
+                  (a + b) / 2 - 0.03,
+                  (a + b) / 2 + 0.03,
+                  s,
+                  h,
+                  z0 - 0.03,
+                  z1 + 0.03,
+                  FR,
+                );
+              box(a + f, b - f, s + f, h - f, zc - 0.015, zc + 0.015, GL);
+              box(a - 0.1, b + 0.1, s - 0.08, s, z0 - 0.2, z1 + 0.2, SL);
+            } else {
+              box(x0 - 0.03, x1 + 0.03, s, s + f, a, b, FR);
+              box(x0 - 0.03, x1 + 0.03, h - f, h, a, b, FR);
+              box(x0 - 0.03, x1 + 0.03, s, h, a, a + f, FR);
+              box(x0 - 0.03, x1 + 0.03, s, h, b - f, b, FR);
+              if (b - a > 2.5)
+                box(
+                  x0 - 0.03,
+                  x1 + 0.03,
+                  s,
+                  h,
+                  (a + b) / 2 - 0.03,
+                  (a + b) / 2 + 0.03,
+                  FR,
+                );
+              box(xc - 0.015, xc + 0.015, s + f, h - f, a + f, b - f, GL);
+              box(x0 - 0.2, x1 + 0.2, s - 0.08, s, a - 0.1, b + 0.1, SL);
+            }
+          } else if (horiz) {
+            box(a - 0.08, a, 0, h, z0 - 0.03, z1 + 0.03, DRF);
+            box(b, b + 0.08, 0, h, z0 - 0.03, z1 + 0.03, DRF);
+            box(a - 0.08, b + 0.08, h, h + 0.1, z0 - 0.03, z1 + 0.03, DRF);
+          } else {
+            box(x0 - 0.03, x1 + 0.03, 0, h, a - 0.08, a, DRF);
+            box(x0 - 0.03, x1 + 0.03, 0, h, b, b + 0.08, DRF);
+            box(x0 - 0.03, x1 + 0.03, h, h + 0.1, a - 0.08, b + 0.08, DRF);
+          }
+        }
+        function wall(x0, x1, z0, z1, ops, hh) {
+          ops = ops || [];
+          const Hh = hh || H;
+          const horiz = x1 - x0 >= z1 - z0;
+          const a0 = horiz ? x0 : z0,
+            a1 = horiz ? x1 : z1;
+          const seg = (s, e, y0, y1) => {
+            if (e - s < 1e-4 || y1 - y0 < 1e-4) return;
+            horiz
+              ? box(s, e, y0, y1, z0, z1, M.wall, true)
+              : box(x0, x1, y0, y1, s, e, M.wall, true);
+          };
+          let cur = a0;
+          ops
+            .slice()
+            .sort((p, q) => p[0] - q[0])
+            .forEach((o) => {
+              seg(cur, o[0], 0, Hh);
+              seg(o[0], o[1], 0, o[2]);
+              seg(o[0], o[1], o[3], Hh);
+              cur = o[1];
+              if (o[2] === 0)
+                horiz
+                  ? box(o[0], o[1], -0.05, 0.04, z0, z1, M.sill)
+                  : box(x0, x1, -0.05, 0.04, o[0], o[1], M.sill);
+              if (!hh) frameOp(horiz, x0, x1, z0, z1, o);
+            });
+          seg(cur, a1, 0, Hh);
+        }
+        const floor = (x0, x1, z0, z1, m) =>
+          box(x0, x1, -0.05, 0.04, z0, z1, m);
+        const DOOR = (a, b) => [a, b, 0, 7];
+
+        // ---------- site ----------
+        const plot = [
+          [0, 0],
+          [31.17, 3.2],
+          [32.2, 33.2],
+          [3.2, 33.2],
+        ];
+        const shape = new T.Shape();
+        plot.forEach((p, i) =>
+          i ? shape.lineTo(p[0], p[1]) : shape.moveTo(p[0], p[1]),
+        );
+        const gGeo = new T.ShapeGeometry(shape);
+        gGeo.rotateX(Math.PI / 2);
+        const ground = new T.Mesh(gGeo, M.ground);
+        ground.position.y = -0.06;
+        ground.receiveShadow = true;
+        CUR.add(ground);
+        const outline = new T.LineLoop(
+          new T.BufferGeometry().setFromPoints(
+            plot.map((p) => new T.Vector3(p[0], -0.04, p[1])),
+          ),
+          new T.LineBasicMaterial({ color: 0xd8392b }),
+        );
+        CUR.add(outline);
+
+        CUR = G0;
+        // ---------- floors ----------
+        floor(8.0, 13.0, 1.875, 8.125, M.toilet);
+        floor(13.5, 25.5, 3.075, 13.075, M.wood);
+        floor(10.575, 13.5, 8.5, 13.075, M.lobby);
+        floor(10.575, 15.4, 13.075, 23.1, M.lobby);
+        floor(2.675, 10.575, 13.075, 23.1, M.stair);
+        floor(8.917, 25.5, 23.475, 32.392, M.kit);
+        (function () {
+          const c = document.createElement("canvas");
+          c.width = c.height = 64;
+          const g = c.getContext("2d");
+          g.fillStyle = "#c4beb1";
+          g.fillRect(0, 0, 64, 64);
+          g.strokeStyle = "#8c8679";
+          g.lineWidth = 2;
+          for (let r = 0; r < 4; r++)
+            for (let k = 0; k < 4; k++) {
+              g.beginPath();
+              g.arc(k * 16 + 8 + (r % 2 ? 8 : 0), r * 16 + 8, 6, 0, 7);
+              g.stroke();
+            }
+          const tex = new T.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = T.RepeatWrapping;
+          tex.repeat.set(4, 2);
+          const p = new T.Mesh(
+            new T.PlaneGeometry(31.4 - 15.775, 21.3 - 13.475),
+            new T.MeshLambertMaterial({ map: tex }),
+          );
+          p.rotation.x = -Math.PI / 2;
+          p.position.set((31.4 + 15.775) / 2, 0.045, (21.3 + 13.475) / 2);
+          CUR.add(p);
+        })();
+
+        // ---------- walls (9 ft) with door and window gaps ----------
+        // toilet
+        wall(7.625, 13.375, 1.5, 1.875);
+        wall(7.625, 8.0, 1.875, 8.125, [[4.0, 6.0, 4.5, 6.5]]); // toilet west window, 2 ft, high sill
+        wall(13.0, 13.375, 1.875, 8.125);
+        wall(7.625, 13.375, 8.125, 8.5, [DOOR(10.5, 13.0)]); // D1 toilet door, 2'-6"
+        // west passage door
+        wall(10.2, 10.575, 8.5, 13.075, [DOOR(10.0, 12.5)]); // D2, 2'-6"
+        // living
+        wall(13.375, 25.875, 2.725, 3.075);
+        wall(25.5, 25.875, 3.075, 13.075, [[6.0, 11.0, 3, 7]]); // living east window, 5 ft
+        wall(15.4, 25.875, 13.075, 13.45);
+        // stair enclosure and kitchen north wall
+        wall(2.3, 11.0, 13.075, 13.45);
+        wall(2.3, 2.675, 13.45, 23.1, [[16.9, 19.7, 5.0, 8.5]]); // stair window above the landing
+        wall(2.3, 25.875, 23.1, 23.475, [DOOR(11.1, 14.0)]); // D3 kitchen door 2'-10"; no direct kitchen-to-parking door
+        // parking side wall
+        wall(15.4, 15.775, 13.45, 19.6);
+        // kitchen
+        wall(8.542, 8.917, 23.475, 32.392, [
+          DOOR(24.1, 26.7),
+          [27.5, 31.5, 3, 7],
+        ]); // dining back door moved north, 4 ft window centered on the table        // window on west wall
+        wall(8.542, 25.875, 32.392, 32.767);
+        wall(25.5, 25.875, 23.475, 32.392, [
+          [25.0, 27.0, 3, 7],
+          [29.6, 31.6, 3, 7],
+        ]); // kitchen east: two 2 ft x 4 ft windows, first one centered over the sink
+
+        // ---------- stair: dog-leg, clockwise seen from above ----------
+        // Starts at the lobby on the south side, climbs west, turns on the west landing, then climbs west to east on the north side.
+        // Floor to floor = 9 ft wall + 6 in slab = 9.5 ft = 114 in: 16 risers of 7 1/8 in, 15 treads (7 + landing + 7) of about 9 1/8 in.
+        (function () {
+          const FF = 9.5,
+            R = 16,
+            rise = FF / R,
+            run = 0.76;
+          const xL = 11.0 - 7 * run; // landing edge, about 5.68
+          const post = (x, y, z) =>
+            box(x - 0.05, x + 0.05, y, y + 3, z - 0.05, z + 0.05, M.table);
+          for (let k = 0; k < 7; k++) {
+            const xa = 11.0 - (k + 1) * run,
+              xb = 11.0 - k * run,
+              h = (k + 1) * rise; // flight 1, south side, risers 1-7
+            box(xa, xb, 0, h, 19.7, 23.0, M.step, true);
+            post((xa + xb) / 2, h, 19.7);
+            const xc = xL + k * run,
+              xd = xL + (k + 1) * run,
+              h2 = (9 + k) * rise; // flight 2, north side, risers 9-15
+            box(xc, xd, 0, h2, 13.55, 16.85, M.step, true);
+            post((xc + xd) / 2, h2, 16.85);
+          }
+          box(2.675, xL, 0, 8 * rise, 13.55, 23.0, M.step, true); // landing, riser 8, 4.75 ft up
+          box(11.0, 12.3, 9.0, FF, 13.55, 16.85, M.step, true); // first-floor landing, riser 16, 9.5 ft up
+          const rail = (xa, ya, xb, yb, z) => {
+            const m = new T.Mesh(
+              new T.BoxGeometry(Math.hypot(xb - xa, yb - ya), 0.12, 0.12),
+              M.table,
+            );
+            m.position.set((xa + xb) / 2, (ya + yb) / 2, z);
+            m.rotation.z = Math.atan2(yb - ya, xb - xa);
+            CUR.add(m);
+          };
+          rail(11.0 - run / 2, rise + 3, xL + run / 2, 7 * rise + 3, 19.7);
+          rail(
+            xL + run / 2,
+            9 * rise + 3,
+            11.0 - run / 2,
+            15 * rise + 3,
+            16.85,
+          );
+        })();
+
+        // ---------- interior: walnut, cream plaster, white stone, sage tile (reference images) ----------
+        const S = {
+          walnut: mat(0x7c5535),
+          walnut2: mat(0x8b6240),
+          dkwood: mat(0x3a281b),
+          oak: mat(0xd6b588),
+          birch: mat(0xe9d6b3),
+          cream: mat(0xf3eee3),
+          oat: mat(0xddd3c3),
+          stone: mat(0xf2f0ec),
+          terra: mat(0xc9795a),
+          mustard: mat(0xd9a23f),
+          sage: mat(0x86a07f),
+          leaf: mat(0x5f8a5a),
+          leaf2: mat(0x7aa36b),
+          pot: mat(0xdcd3c3),
+          char: mat(0x34322f),
+          jute: mat(0xcdb893),
+          brass: mat(0xc7a65a),
+          steel: mat(0xcfd3d6),
+          tv: mat(0x101114),
+          pampas: mat(0xd9c8a2),
+          white: mat(0xf7f6f3),
+          shade: new T.MeshLambertMaterial({
+            color: 0xfbefd0,
+            emissive: 0xf0cf8a,
+            emissiveIntensity: 0.5,
+          }),
+        };
+        const bx = (x0, x1, y0, y1, z0, z1, m) =>
+          box(x0, x1, y0, y1, z0, z1, m, false);
+        function cyl(cx, cz, r, y0, y1, m, rTop) {
+          const me = new T.Mesh(
+            new T.CylinderGeometry(
+              rTop === undefined ? r : rTop,
+              r,
+              y1 - y0,
+              20,
+            ),
+            m,
+          );
+          me.castShadow = me.receiveShadow = true;
+          me.position.set(cx, (y0 + y1) / 2, cz);
+          CUR.add(me);
+          return me;
+        }
+        function ball(cx, cy, cz, r, m, sy) {
+          const me = new T.Mesh(new T.SphereGeometry(r, 14, 10), m);
+          me.castShadow = true;
+          me.position.set(cx, cy, cz);
+          me.scale.y = sy || 1;
+          CUR.add(me);
+        }
+        function legs(x0, x1, z0, z1, h, t, m, inset) {
+          [
+            [x0 + inset, z0 + inset],
+            [x1 - inset - t, z0 + inset],
+            [x0 + inset, z1 - inset - t],
+            [x1 - inset - t, z1 - inset - t],
+          ].forEach((p) => bx(p[0], p[0] + t, 0, h, p[1], p[1] + t, m));
+        }
+        function plant(cx, cz, potR, potH, h) {
+          cyl(cx, cz, potR, 0, potH, S.pot, potR * 0.8);
+          ball(cx, potH + h * 0.4, cz, potR * 1.5, S.leaf, 1.5);
+          ball(
+            cx + potR * 0.6,
+            potH + h * 0.7,
+            cz - potR * 0.3,
+            potR * 1.1,
+            S.leaf2,
+            1.5,
+          );
+          ball(
+            cx - potR * 0.5,
+            potH + h * 0.9,
+            cz + potR * 0.3,
+            potR * 0.9,
+            S.leaf,
+            1.4,
+          );
+        }
+        function speckle(base, cols, n, size) {
+          const c = document.createElement("canvas");
+          c.width = c.height = 256;
+          const g = c.getContext("2d");
+          g.fillStyle = base;
+          g.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < n; i++) {
+            g.fillStyle = cols[i % cols.length];
+            g.beginPath();
+            g.arc(
+              Math.random() * 256,
+              Math.random() * 256,
+              1 + Math.random() * size,
+              0,
+              7,
+            );
+            g.fill();
+          }
+          const t = new T.CanvasTexture(c);
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          return t;
+        }
+        const tileTex = (function () {
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 128;
+          const g = c.getContext("2d");
+          g.fillStyle = "#8a9b79";
+          g.fillRect(0, 0, 32, 128);
+          g.fillStyle = "#94a483";
+          g.fillRect(32, 0, 32, 128);
+          g.fillStyle = "#d9ddcc";
+          g.fillRect(0, 0, 2, 128);
+          g.fillRect(32, 0, 2, 128);
+          g.fillRect(0, 0, 64, 2);
+          const t = new T.CanvasTexture(c);
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          return t;
+        })();
+        function tiles(x0, x1, y0, y1, z0, z1) {
+          // vertical sage tile, 4.8 in wide
+          const t = tileTex.clone();
+          t.needsUpdate = true;
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          t.repeat.set(Math.max(x1 - x0, z1 - z0) / 0.8, (y1 - y0) / 2.1);
+          return box(
+            x0,
+            x1,
+            y0,
+            y1,
+            z0,
+            z1,
+            new T.MeshLambertMaterial({ map: t }),
+            false,
+          );
+        }
+
+        // ----- living room: TV wall on the north wall, seating facing it (interior x 13.5-25.5, z 3.075-13.075) -----
+        bx(13.5, 15.0, 0, 9, 3.075, 3.1, S.dkwood); // slatted walnut panel with floating shelves
+        for (let i = 0; i < 12; i++)
+          bx(13.52 + i * 0.12, 13.59 + i * 0.12, 0, 9, 3.1, 3.22, S.walnut);
+        [3.6, 5.0].forEach((y) =>
+          bx(13.5, 15.0, y, y + 0.1, 3.22, 3.95, S.walnut2),
+        );
+        ball(14.5, 4.15, 3.55, 0.4, S.cream, 1.2);
+        cyl(13.9, 3.55, 0.12, 3.7, 4.2, S.sage, 0.08);
+        cyl(14.2, 3.55, 0.22, 5.1, 5.5, S.pot, 0.2);
+        ball(14.2, 5.9, 3.55, 0.4, S.leaf, 1.0);
+        bx(14.0, 14.06, 4.6, 5.1, 3.45, 3.5, S.leaf2);
+        ball(14.8, 5.4, 3.6, 0.22, S.cream, 1.2);
+        [0, 1, 2, 3].forEach((i) =>
+          bx(
+            15.1 + i * 1.875,
+            15.1 + (i + 1) * 1.875 - 0.03,
+            0.9,
+            1.9,
+            3.075,
+            4.175,
+            i % 2 ? S.walnut2 : S.walnut,
+          ),
+        ); // floating console, 7.5 ft
+        bx(17.0, 21.0, 3.0, 5.3, 3.075, 3.2, S.tv); // wall-mounted TV, 4 ft wide
+        bx(15.4, 23.4, 0.04, 0.1, 5.0, 10.8, S.jute); // jute rug
+        cyl(19.0, 8.275, 1.1, 1.15, 1.3, S.walnut); // chunky round coffee table, 2.2 ft
+        [0, 2.094, 4.189].forEach((a) =>
+          cyl(
+            19.0 + 0.62 * Math.cos(a),
+            8.275 + 0.62 * Math.sin(a),
+            0.2,
+            0,
+            1.15,
+            S.walnut,
+          ),
+        );
+        cyl(19.2, 8.1, 0.22, 1.3, 2.6, S.cream, 0.2); // ribbed vase with pampas
+        [
+          [0, 0, 3.2],
+          [0.22, 0.08, 3.0],
+          [-0.22, 0.04, 3.05],
+          [0.08, -0.2, 3.1],
+        ].forEach((p) =>
+          ball(19.2 + p[0], p[2], 8.1 + p[1], 0.17, S.pampas, 2.6),
+        );
+        bx(18.0, 18.9, 1.3, 1.38, 8.3, 8.9, S.cream);
+        bx(18.05, 18.85, 1.38, 1.46, 8.35, 8.85, S.oat);
+        cyl(18.4, 8.5, 0.1, 1.46, 1.66, S.cream);
+        cyl(19.6, 8.75, 0.45, 1.3, 1.5, S.cream, 0.5);
+        cyl(19.5, 7.7, 0.3, 1.3, 1.42, S.char, 0.34);
+        legs(15.6, 22.6, 10.4, 13.0, 0.5, 0.15, S.walnut, 0.15); // 3-seat sofa, 7 ft x 2.6 ft, back on the south wall
+        bx(15.6, 22.6, 0.5, 1.3, 10.4, 13.0, S.oat);
+        bx(15.6, 22.6, 1.3, 2.7, 12.3, 13.0, S.oat);
+        bx(15.6, 16.2, 1.3, 2.2, 10.4, 12.3, S.oat);
+        bx(22.0, 22.6, 1.3, 2.2, 10.4, 12.3, S.oat);
+        for (let i = 0; i < 3; i++)
+          bx(
+            16.2 + i * 1.933,
+            16.2 + (i + 1) * 1.933 - 0.04,
+            1.3,
+            1.75,
+            10.5,
+            12.3,
+            S.cream,
+          );
+        bx(16.4, 17.4, 1.75, 2.6, 11.7, 12.3, S.sage);
+        bx(21.0, 22.0, 1.75, 2.6, 11.7, 12.3, S.terra);
+        legs(22.9, 25.3, 6.6, 9.1, 0.5, 0.12, S.walnut, 0.1); // lounge chair, 2.4 x 2.5 ft, back under the window sill
+        bx(22.9, 25.3, 0.5, 1.4, 6.6, 9.1, S.walnut);
+        bx(23.1, 24.9, 1.4, 1.8, 6.8, 8.9, S.cream);
+        bx(24.8, 25.3, 1.4, 2.7, 6.6, 9.1, S.cream);
+        bx(22.9, 24.8, 1.4, 2.1, 6.6, 6.9, S.walnut);
+        bx(22.9, 24.8, 1.4, 2.1, 8.8, 9.1, S.walnut);
+        cyl(24.7, 11.9, 0.4, 0, 0.08, S.char);
+        cyl(24.7, 11.9, 0.04, 0, 5.2, S.char);
+        cyl(24.7, 11.9, 0.55, 5.0, 5.9, S.shade, 0.35); // floor lamp
+        plant(24.5, 3.9, 0.45, 1.0, 3.5);
+        [
+          [16.4, 17.6, S.terra],
+          [18.1, 19.9, S.cream],
+          [20.4, 21.6, S.sage],
+        ].forEach((f) => {
+          // prints above the sofa
+          bx(f[0], f[1], 4.2, 5.8, 12.925, 13.075, S.walnut);
+          bx(f[0] + 0.1, f[1] - 0.1, 4.3, 5.7, 12.895, 12.925, f[2]);
+        });
+
+        // ----- kitchen / dining (interior x 8.917-25.5, z 23.475-32.392) -----
+        bx(12.2, 18.2, 2.35, 2.45, 27.65, 30.65, S.walnut); // dining table 6 ft x 3 ft
+        legs(12.2, 18.2, 27.65, 30.65, 2.35, 0.2, S.walnut, 0.2);
+        function chair(cx, zs, backZ) {
+          bx(cx - 0.75, cx + 0.75, 1.4, 1.5, zs, zs + 1.5, S.birch);
+          bx(cx - 0.6, cx + 0.6, 1.5, 1.58, zs + 0.15, zs + 1.35, S.sage);
+          bx(cx - 0.75, cx + 0.75, 1.5, 2.8, backZ, backZ + 0.18, S.birch);
+          legs(cx - 0.75, cx + 0.75, zs, zs + 1.5, 1.4, 0.12, S.walnut, 0.04);
+        }
+        [13.2, 15.2, 17.2].forEach((x) => {
+          chair(x, 26.95, 26.95);
+          chair(x, 29.85, 31.17);
+        }); // 6 chairs
+        cyl(15.2, 29.15, 0.2, 2.45, 2.95, S.cream, 0.12);
+        [14.2, 16.2].forEach((x) => {
+          cyl(x, 29.15, 0.015, 6.0, 9.0, S.char);
+          cyl(x, 29.15, 0.7, 5.3, 6.1, S.shade, 0.2);
+        }); // pendants
+        bx(23.6, 25.5, 0, 0.3, 23.5, 32.392, S.char); // flat-front walnut base cabinets, handleless
+        bx(23.5, 25.5, 0.3, 2.8, 23.5, 32.392, S.walnut);
+        bx(23.4, 25.5, 2.8, 2.95, 23.5, 32.392, S.stone); // white stone worktop
+        [25.4, 27.4, 29.6, 31.0].forEach((z) =>
+          bx(23.47, 23.5, 0.35, 2.75, z - 0.01, z + 0.01, S.char),
+        );
+        bx(23.47, 23.5, 1.55, 1.58, 23.5, 32.392, S.char);
+        bx(23.95, 25.1, 2.95, 3.0, 24.9, 27.1, S.steel); // sink under the north window
+        cyl(25.25, 26.0, 0.05, 2.95, 3.5, S.steel);
+        bx(24.7, 25.3, 3.45, 3.5, 25.97, 26.03, S.steel);
+        bx(23.8, 25.2, 2.95, 3.0, 27.7, 29.3, S.char); // built-in cooktop
+        [
+          [24.15, 28.1],
+          [24.15, 28.9],
+          [24.85, 28.1],
+          [24.85, 28.9],
+        ].forEach((p) => cyl(p[0], p[1], 0.22, 3.0, 3.03, S.steel));
+        bx(24.3, 25.5, 4.6, 5.0, 27.3, 29.3, S.steel); // hood and wall cabinet, only on the wall between the windows
+        bx(24.6, 25.5, 5.0, 7.5, 27.2, 29.4, S.walnut);
+        bx(24.58, 24.6, 5.0, 7.5, 28.29, 28.31, S.char);
+        bx(21.2, 23.5, 0, 5.8, 29.9, 32.392, S.walnut); // walnut-faced fridge, 2.3 x 2.5 x 5.8 ft
+        bx(21.15, 21.2, 3.8, 3.84, 29.9, 32.392, S.char);
+        bx(21.15, 21.2, 2.4, 3.4, 30.3, 30.34, S.char);
+        bx(21.15, 21.2, 4.2, 5.0, 30.3, 30.34, S.char);
+        [5.3, 6.2].forEach((y) =>
+          bx(15.2, 22.4, y, y + 0.1, 23.475, 24.3, S.walnut),
+        ); // open shelves on the north wall
+        [
+          [15.8, S.cream],
+          [16.5, S.sage],
+          [17.2, S.terra],
+          [18.0, S.char],
+        ].forEach((j) => cyl(j[0], 23.9, 0.18, 5.4, 5.85, j[1]));
+        [19.0, 19.7].forEach((x) => cyl(x, 23.9, 0.3, 5.4, 5.6, S.cream, 0.22));
+        [20.6, 21.5].forEach((x) => {
+          cyl(x, 23.9, 0.2, 6.3, 6.7, S.pot, 0.16);
+          ball(x, 6.95, 23.9, 0.3, S.leaf2, 1.1);
+        });
+
+        // ----- bathroom (interior x 8.0-13.0, z 1.875-8.125) -----
+        const tz = speckle(
+          "#ebe4d6",
+          ["#b9ad98", "#8b8576", "#d6c6a8", "#a89a86"],
+          240,
+          3,
+        );
+        tz.repeat.set(2, 2);
+        M.toilet.map = tz;
+        M.toilet.color.set(0xffffff);
+        M.toilet.needsUpdate = true; // terrazzo floor
+        tiles(8.06, 13.0, 0, 4.2, 1.875, 1.935);
+        tiles(8.0, 8.06, 0, 4.2, 1.935, 8.125); // sage tile to 4 ft 2 in
+        tiles(12.94, 13.0, 0, 4.2, 1.935, 8.125);
+        tiles(8.06, 10.5, 0, 4.2, 8.065, 8.125);
+        bx(8.06, 12.94, 4.2, 4.3, 1.935, 2.35, S.walnut); // wood ledge above the tile
+        bx(9.6, 10.8, 0.55, 1.35, 1.935, 3.75, S.white);
+        bx(9.55, 10.85, 1.35, 1.45, 2.3, 3.75, S.white); // wall-hung WC
+        bx(9.85, 10.55, 3.2, 3.9, 1.935, 1.97, S.cream);
+        bx(10.0, 10.2, 3.45, 3.65, 1.97, 1.99, S.brass);
+        bx(10.2, 10.4, 3.45, 3.65, 1.97, 1.99, S.brass);
+        bx(9.5, 10.9, 4.9, 7.0, 1.935, 2.0, S.walnut);
+        bx(9.58, 10.82, 4.98, 6.92, 2.0, 2.02, S.cream); // framed print above the WC
+        cyl(10.2, 2.03, 0.3, 5.6, 5.62, S.terra).rotation.x = Math.PI / 2;
+        bx(9.8, 10.6, 5.1, 5.4, 2.02, 2.04, S.sage);
+        bx(11.9, 12.94, 1.3, 2.5, 3.1, 5.3, S.walnut);
+        bx(11.9, 12.94, 2.5, 3.0, 3.1, 5.3, S.white); // floating walnut vanity and white basin
+        bx(12.05, 12.8, 3.0, 3.03, 3.3, 5.1, S.steel);
+        cyl(12.78, 4.2, 0.04, 3.0, 3.6, S.brass);
+        bx(12.4, 12.82, 3.55, 3.62, 4.17, 4.23, S.brass); // brass tap
+        const mir = new T.Mesh(
+          new T.CylinderGeometry(0.9, 0.9, 0.04, 28),
+          S.steel,
+        );
+        mir.rotation.z = Math.PI / 2;
+        mir.position.set(12.9, 5.5, 4.2);
+        CUR.add(mir);
+        const ring = new T.Mesh(new T.TorusGeometry(0.9, 0.03, 8, 32), S.brass);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(12.88, 5.5, 4.2);
+        CUR.add(ring);
+        bx(12.75, 12.94, 5.5, 5.58, 5.65, 5.73, S.brass);
+        ball(12.6, 5.55, 5.69, 0.22, S.shade, 1); // brass wall light
+        cyl(12.3, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
+        ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
+        bx(12.48, 12.54, 3.3, 4.3, 1.94, 2.0, S.leaf);
+        bx(12.2, 12.26, 3.6, 4.3, 1.94, 2.0, S.leaf2);
+        cyl(9.0, 2.1, 0.12, 4.3, 4.75, S.char);
+        cyl(9.6, 2.1, 0.2, 4.3, 4.6, S.pot, 0.17);
+        ball(9.6, 4.8, 2.1, 0.22, S.leaf, 1.0);
+        cyl(8.6, 2.7, 0.38, 0, 0.95, S.pot, 0.32); // snake plant
+        [
+          [0, 0, 3.3],
+          [0.15, 0.1, 3.0],
+          [-0.15, 0.08, 2.8],
+          [0.05, -0.15, 3.1],
+        ].forEach((p) =>
+          cyl(8.6 + p[0], 2.7 + p[1], 0.08, 0.95, p[2], S.leaf, 0),
+        );
+        bx(9.4, 11.0, 0.04, 0.08, 4.3, 5.1, S.jute); // jute bath mat
+
+        // ----- lobby -----
+        legs(14.1, 15.4, 14.3, 17.3, 1.4, 0.15, S.walnut, 0.1); // shoe bench, 1.3 x 3 ft
+        bx(14.1, 15.4, 1.4, 1.6, 14.3, 17.3, S.walnut);
+        bx(14.2, 15.3, 1.6, 1.8, 14.4, 17.2, S.sage);
+
+        // car
+        box(16.75, 28.25, 0.6, 2.4, 15.25, 20.75, M.body, true);
+        box(19.0, 25.5, 2.4, 3.9, 15.6, 20.4, M.cab, true);
+        [
+          [19.2, 15.4],
+          [25.8, 15.4],
+          [19.2, 20.6],
+          [25.8, 20.6],
+        ].forEach((p) => {
+          const w = new T.Mesh(
+            new T.CylinderGeometry(0.9, 0.9, 0.5, 18),
+            M.dark,
+          );
+          w.rotation.x = Math.PI / 2;
+          w.position.set(p[0], 0.9, p[1]);
+          CUR.add(w);
+        });
+
+        // ---------- floor labels ----------
+        function label(t1, t2, cx, cz, w, h, y) {
+          const c = document.createElement("canvas");
+          c.width = 512;
+          c.height = Math.round((512 * h) / w);
+          const g = c.getContext("2d");
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.lineJoin = "round";
+          g.strokeStyle = "rgba(255,255,255,.9)";
+          g.fillStyle = "#20262c";
+          const l1 = c.height * 0.42,
+            l2 = c.height * 0.28;
+          g.font = "700 " + l1 + "px system-ui,sans-serif";
+          g.lineWidth = 7;
+          g.strokeText(t1, 256, c.height * 0.34);
+          g.fillText(t1, 256, c.height * 0.34);
+          if (t2) {
+            g.font = "500 " + l2 + "px system-ui,sans-serif";
+            g.lineWidth = 5;
+            g.strokeText(t2, 256, c.height * 0.74);
+            g.fillText(t2, 256, c.height * 0.74);
+          }
+          const m = new T.Mesh(
+            new T.PlaneGeometry(w, h),
+            new T.MeshBasicMaterial({
+              map: new T.CanvasTexture(c),
+              transparent: true,
+              depthWrite: false,
+            }),
+          );
+          m.rotation.x = -Math.PI / 2;
+          m.position.set(cx, y || 0.07, cz);
+          CUR.add(m);
+        }
+        label("C. TOILET", "6'-3\" x 5'-0\"", 10.6, 6.6, 3.4, 1.2);
+        label("LIVING", "12'-0\" x 10'-0\"", 19.0, 5.6, 3.4, 1.0, 0.12);
+        label("KIT / DIN", "16'-7\" x 8'-11\"", 18.0, 25.2, 5.6, 1.7);
+        label("LOBBY", "(unlabeled)", 12.2, 19.8, 3.0, 1.2);
+        label("PARKING", "(open to the east)", 23.5, 14.5, 6.5, 1.5, 0.08);
+        label("STAIR", "16 risers", 4.18, 18.3, 2.6, 1.1, 4.8);
+
+        // ======================= FIRST AND SECOND FLOORS =======================
+        const inGroup = (px, pz, rot, fn) => {
+          const g = new T.Group();
+          g.position.set(px, 0, pz);
+          g.rotation.y = rot;
+          const prev = CUR;
+          prev.add(g);
+          CUR = g;
+          fn();
+          CUR = prev;
+        };
+        const slab = (x0, x1, z0, z1) =>
+          box(x0, x1, -0.5, -0.05, z0, z1, M.sill, false);
+        const COLS = [
+          [10.4, 1.69],
+          [25.69, 2.9],
+          [2.5, 12.76],
+          [10.4, 12.76],
+          [25.69, 12.76],
+          [2.5, 23.04],
+          [10.4, 23.04],
+          [25.69, 23.04],
+          [10.4, 32.74],
+          [25.69, 32.74],
+        ];
+        const gridTex = (function () {
+          const c = document.createElement("canvas");
+          c.width = c.height = 32;
+          const g = c.getContext("2d");
+          g.fillStyle = "#a9c79a";
+          g.fillRect(0, 0, 32, 32);
+          g.fillStyle = "#e3eed9";
+          g.fillRect(0, 0, 32, 2);
+          g.fillRect(0, 0, 2, 32);
+          const t = new T.CanvasTexture(c);
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          return t;
+        })();
+        function terraceFloor(x0, x1, z0, z1) {
+          const t = gridTex.clone();
+          t.needsUpdate = true;
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          t.repeat.set(x1 - x0, z1 - z0);
+          box(
+            x0,
+            x1,
+            -0.05,
+            0.04,
+            z0,
+            z1,
+            new T.MeshLambertMaterial({ map: t }),
+            false,
+          );
+        }
+        function bedUnit(tabs) {
+          // queen bed 5 x 6.67 ft; local frame: head wall at z=0, room toward +z
+          [
+            [-2.4, 0.1],
+            [2.4, 0.1],
+            [-2.4, 6.4],
+            [2.4, 6.4],
+          ].forEach((p) =>
+            bx(
+              p[0] - 0.08,
+              p[0] + 0.08,
+              0,
+              0.5,
+              p[1] - 0.08,
+              p[1] + 0.08,
+              S.walnut,
+            ),
+          );
+          bx(-2.5, 2.5, 0.5, 0.9, 0.05, 6.67, S.walnut);
+          bx(-2.42, 2.42, 0.9, 1.5, 0.4, 6.6, S.white);
+          bx(-2.5, 2.5, 1.5, 1.75, 2.3, 6.65, S.oat);
+          bx(-2.5, 2.5, 1.75, 1.82, 4.9, 5.8, S.sage);
+          bx(-2.0, -0.1, 1.5, 1.9, 0.5, 1.4, S.cream);
+          bx(0.1, 2.0, 1.5, 1.9, 0.5, 1.4, S.cream);
+          bx(-2.5, 2.5, 0.5, 3.3, 0, 0.4, S.oat);
+          tabs.forEach((x) => {
+            bx(x - 0.7, x + 0.7, 0, 1.8, 0.1, 1.5, S.walnut);
+            cyl(x, 0.8, 0.18, 1.8, 2.3, S.brass, 0.12);
+            cyl(x, 0.8, 0.4, 2.3, 2.95, S.shade, 0.28);
+          });
+        }
+        function wardrobe(x0, x1, z0, z1, f) {
+          // 7 ft walnut wardrobe, handleless doors facing f
+          bx(x0, x1, 0, 7, z0, z1, S.walnut);
+          for (let k = 1; k < 3; k++) {
+            if (f === "E" || f === "W") {
+              const z = z0 + ((z1 - z0) * k) / 3,
+                x = f === "E" ? x1 : x0 - 0.03;
+              bx(x, x + 0.03, 0.2, 6.8, z - 0.01, z + 0.01, S.char);
+            } else {
+              const x = x0 + ((x1 - x0) * k) / 3,
+                z = f === "S" ? z1 : z0 - 0.03;
+              bx(x - 0.01, x + 0.01, 0.2, 6.8, z, z + 0.03, S.char);
+            }
+          }
+        }
+        function wc(cx) {
+          bx(cx - 0.6, cx + 0.6, 0.55, 1.35, 0.065, 1.9, S.white);
+          bx(cx - 0.65, cx + 0.65, 1.35, 1.45, 0.5, 1.9, S.white);
+          bx(cx - 0.35, cx + 0.35, 3.2, 3.9, 0, 0.035, S.cream);
+          bx(cx - 0.2, cx - 0.05, 3.45, 3.65, 0.035, 0.055, S.brass);
+          bx(cx + 0.05, cx + 0.2, 3.45, 3.65, 0.035, 0.055, S.brass);
+        }
+        function vanity(cx) {
+          bx(cx - 1.0, cx + 1.0, 1.3, 2.5, 0.065, 1.05, S.walnut);
+          bx(cx - 1.0, cx + 1.0, 2.5, 3.0, 0.065, 1.05, S.white);
+          bx(cx - 0.8, cx + 0.8, 3.0, 3.03, 0.2, 0.9, S.steel);
+          cyl(cx, 0.25, 0.04, 3.0, 3.5, S.brass);
+          bx(cx - 0.03, cx + 0.03, 3.45, 3.5, 0.25, 0.65, S.brass);
+          const m = new T.Mesh(
+            new T.CylinderGeometry(0.9, 0.9, 0.04, 28),
+            S.steel,
+          );
+          m.rotation.x = Math.PI / 2;
+          m.position.set(cx, 5.5, 0.04);
+          CUR.add(m);
+          const r = new T.Mesh(new T.TorusGeometry(0.9, 0.03, 8, 32), S.brass);
+          r.position.set(cx, 5.5, 0.05);
+          CUR.add(r);
+          bx(cx + 1.25, cx + 1.35, 5.5, 5.58, 0, 0.35, S.brass);
+          ball(cx + 1.3, 5.55, 0.4, 0.22, S.shade, 1);
+        }
+        function sofaE(x0, x1, z0, z1) {
+          // sofa with its back on the east side
+          legs(x0, x1, z0, z1, 0.5, 0.15, S.walnut, 0.15);
+          bx(x0, x1, 0.5, 1.3, z0, z1, S.oat);
+          bx(x1 - 0.6, x1, 1.3, 2.7, z0, z1, S.oat);
+          bx(x0, x1 - 0.6, 1.3, 2.2, z0, z0 + 0.6, S.oat);
+          bx(x0, x1 - 0.6, 1.3, 2.2, z1 - 0.6, z1, S.oat);
+          const n = 2,
+            w = (z1 - z0 - 1.2) / n;
+          for (let i = 0; i < n; i++)
+            bx(
+              x0,
+              x1 - 0.6,
+              1.3,
+              1.75,
+              z0 + 0.6 + i * w,
+              z0 + 0.6 + (i + 1) * w - 0.04,
+              S.cream,
+            );
+        }
+        function snake(x, z) {
+          cyl(x, z, 0.38, 0, 0.95, S.pot, 0.32);
+          [
+            [0, 0, 3.3],
+            [0.15, 0.1, 3.0],
+            [-0.15, 0.08, 2.8],
+            [0.05, -0.15, 3.1],
+          ].forEach((p) =>
+            cyl(x + p[0], z + p[1], 0.08, 0.95, p[2], S.leaf, 0),
+          );
+        }
+        function stairUp() {
+          // same dog-leg as below: 16 risers of 7 1/8 in, treads about 9 1/8 in
+          const rise = 9.5 / 16,
+            run = 0.76,
+            xL = 11.0 - 7 * run,
+            th = 0.55;
+          const post = (x, y, z) =>
+            box(x - 0.05, x + 0.05, y, y + 3, z - 0.05, z + 0.05, M.table);
+          for (let k = 0; k < 7; k++) {
+            const xa = 11.0 - (k + 1) * run,
+              xb = 11.0 - k * run,
+              h = (k + 1) * rise,
+              xc = xL + k * run,
+              xd = xL + (k + 1) * run,
+              h2 = (9 + k) * rise;
+            box(xa, xb, h - th, h, 19.7, 22.85, M.step, true);
+            post((xa + xb) / 2, h, 19.7);
+            box(xc, xd, h2 - th, h2, 13.55, 16.85, M.step, true);
+            post((xc + xd) / 2, h2, 16.85);
+          }
+          box(2.675, xL, 8 * rise - th, 8 * rise, 13.55, 22.85, M.step, true);
+          const rail = (xa, ya, xb, yb, z) => {
+            const m = new T.Mesh(
+              new T.BoxGeometry(Math.hypot(xb - xa, yb - ya), 0.12, 0.12),
+              M.table,
+            );
+            m.position.set((xa + xb) / 2, (ya + yb) / 2, z);
+            m.rotation.z = Math.atan2(yb - ya, xb - xa);
+            CUR.add(m);
+          };
+          rail(11.0 - run / 2, rise + 3, xL + run / 2, 7 * rise + 3, 19.7);
+          rail(
+            xL + run / 2,
+            9 * rise + 3,
+            11.0 - run / 2,
+            15 * rise + 3,
+            16.85,
+          );
+        }
+
+        // ================= FIRST FLOOR (floor level 9.5 ft) =================
+        CUR = G1;
+        slab(7.625, 25.875, 1.5, 12.95);
+        slab(11.0, 25.875, 12.95, 23.225);
+        slab(7.625, 25.875, 23.225, 32.933);
+        floor(8.0, 16.0, 1.875, 7.283, M.toilet);
+        floor(8.0, 16.5, 7.658, 12.575, M.wood);
+        floor(16.5, 25.5, 3.075, 12.575, M.wood);
+        floor(11.0, 14.4, 12.95, 22.85, M.lobby);
+        floor(14.4, 22.325, 12.95, 22.85, M.wood);
+        terraceFloor(22.7, 25.5, 12.95, 22.85);
+        floor(14.58, 25.5, 23.225, 32.558, M.wood);
+        floor(8.0, 13.425, 26.525, 32.558, M.toilet);
+        floor(8.0, 14.2, 23.225, 26.15, M.lobby);
+        wall(7.625, 16.375, 1.5, 1.875, [[9.0, 10.6, 4.5, 6.5]]); // bath 1 north window
+        wall(7.625, 8.0, 1.875, 12.575);
+        wall(16.0, 16.375, 1.875, 7.658);
+        wall(7.625, 16.375, 7.283, 7.658, [DOOR(13.75, 15.95)]); // bath 1 door
+        wall(16.0, 25.875, 2.725, 3.075);
+        wall(25.5, 25.875, 3.075, 12.95, [[5.6, 9.6, 3.5, 7]]); // bedroom 1 east window
+        wall(2.3, 25.875, 12.575, 12.95, [DOOR(14.25, 16.95)]); // door from the hall into bedroom 1 / dressing area
+        wall(2.3, 2.675, 12.95, 22.85, [[16.9, 19.7, 5.0, 8.5]]); // stair window above the landing
+        wall(14.025, 14.4, 15.8, 22.85);
+        wall(22.325, 22.7, 12.95, 22.85, [DOOR(16.2, 19.2)]);
+        // east terrace edge is now a projecting balcony (see facade section)
+        wall(2.3, 25.875, 22.85, 23.225, [DOOR(14.25, 16.95)]); // door from the hall into bedroom 2
+        wall(7.625, 8.0, 23.225, 32.933, [[27.4, 29.4, 4.5, 6.5]]); // bath 2 west window
+        wall(14.2, 14.58, 23.225, 26.15);
+        wall(13.425, 14.58, 26.15, 32.558);
+        wall(7.625, 13.425, 26.15, 26.525, [DOOR(11.3, 13.2)]); // bath 2 door
+        wall(25.5, 25.875, 23.225, 32.558, [[26.5, 30.5, 3, 7]]); // bedroom 2 east window
+        wall(7.625, 25.875, 32.558, 32.933);
+        stairUp();
+        bx(10.95, 11.05, 3.2, 3.3, 16.9, 19.65, S.walnut);
+        [16.9, 18.3, 19.65].forEach((z) =>
+          bx(10.95, 11.05, 0, 3.3, z - 0.04, z + 0.04, S.walnut),
+        ); // guard at the stair void
+        // bath 1 (8'-0" x 5'-5"): sage tile, terrazzo, wall-hung WC, floating vanity
+        tiles(8.06, 15.94, 0, 4.2, 1.875, 1.935);
+        tiles(8.0, 8.06, 0, 4.2, 1.935, 7.283);
+        tiles(15.94, 16.0, 0, 4.2, 1.935, 7.283);
+        tiles(8.06, 13.75, 0, 4.2, 7.223, 7.283);
+        bx(8.06, 15.94, 4.2, 4.3, 1.935, 2.3, S.walnut);
+        cyl(14.9, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
+        ball(14.9, 4.95, 2.1, 0.3, S.leaf2, 1.0);
+        bx(10.5, 11.9, 4.9, 7.0, 1.935, 2.0, S.walnut);
+        bx(10.58, 11.82, 4.98, 6.92, 2.0, 2.02, S.cream);
+        cyl(11.2, 2.03, 0.3, 5.9, 5.92, S.terra).rotation.x = Math.PI / 2;
+        inGroup(0, 1.935, 0, () => {
+          wc(11.3);
+          vanity(14.6);
+        });
+        bx(9.4, 11.0, 0.04, 0.08, 4.3, 5.1, S.jute);
+        // dressing area: walnut wardrobe, counter with mirror
+        wardrobe(8.0, 10.0, 7.8, 10.9, "E");
+        bx(10.0, 16.8, 0, 2.9, 10.95, 12.575, S.walnut);
+        bx(10.0, 16.8, 2.9, 3.05, 10.95, 12.575, S.stone);
+        cyl(16.8, 11.76, 0.81, 0, 2.9, S.walnut);
+        cyl(16.8, 11.76, 0.81, 2.9, 3.05, S.stone);
+        const mir1 = new T.Mesh(
+          new T.CylinderGeometry(0.9, 0.9, 0.04, 28),
+          S.steel,
+        );
+        mir1.rotation.x = Math.PI / 2;
+        mir1.position.set(13.4, 5.2, 12.56);
+        CUR.add(mir1);
+        const ring1 = new T.Mesh(
+          new T.TorusGeometry(0.9, 0.03, 8, 32),
+          S.brass,
+        );
+        ring1.rotation.y = Math.PI;
+        ring1.position.set(13.4, 5.2, 12.55);
+        CUR.add(ring1);
+        // bedroom 1 (9'-0" x 9'-6"): queen bed, head on the east wall under the window
+        bx(16.8, 23.8, 0.04, 0.1, 4.6, 10.6, S.jute);
+        inGroup(25.5, 7.6, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
+        plant(17.3, 3.8, 0.4, 0.9, 3.2);
+        // hall (9'-11" x 7'-11"): sofa, bookshelf, lamp
+        bx(16.6, 22.2, 0.04, 0.1, 16.0, 21.8, S.jute);
+        sofaE(19.6, 22.3, 16.4, 21.4);
+        bx(14.4, 15.3, 0, 3.6, 16.0, 19.4, S.walnut);
+        [
+          [16.3, S.sage],
+          [16.9, S.terra],
+          [17.5, S.cream],
+          [18.1, S.mustard],
+          [18.7, S.char],
+        ].forEach((b) => bx(14.5, 15.2, 3.6, 4.3, b[0], b[0] + 0.5, b[1]));
+        cyl(22.0, 15.0, 0.35, 0, 0.08, S.char);
+        cyl(22.0, 15.0, 0.04, 0, 5.2, S.char);
+        cyl(22.0, 15.0, 0.5, 5.0, 5.8, S.shade, 0.32);
+        plant(22.0, 22.3, 0.4, 0.9, 3.2);
+        [14.0, 18.0, 21.6].forEach((z) => plant(24.9, z, 0.3, 0.6, 2.0)); // terrace planters
+        // bedroom 2 (10'-11" x 9'-4"): queen bed, head on the south wall, wardrobe, window
+        bx(16.4, 23.8, 0.04, 0.1, 25.4, 31.0, S.jute);
+        inGroup(21.1, 32.558, Math.PI, () => bedUnit([-3.1]));
+        wardrobe(14.58, 18.58, 30.558, 32.558, "N");
+        plant(24.7, 24.0, 0.4, 0.9, 3.2);
+        // bath 2 (5'-5" x 6'-0")
+        tiles(8.0, 8.06, 0, 4.2, 26.525, 32.558);
+        tiles(8.06, 11.3, 0, 4.2, 26.465, 26.525);
+        tiles(13.365, 13.425, 0, 4.2, 26.525, 32.558);
+        tiles(8.06, 13.365, 0, 4.2, 32.498, 32.558);
+        inGroup(8.06, 0, Math.PI / 2, () => {
+          wc(-28.0);
+          vanity(-30.6);
+        });
+        bx(9.6, 11.2, 0.04, 0.08, 28.6, 29.4, S.jute);
+        snake(13.0, 31.8);
+        label("BATH", "8'-0\" x 5'-5\"", 12.2, 5.4, 2.6, 1.0);
+        label("DRESSING", "8'-0\" x 4'-11\"", 13.0, 9.2, 3.6, 1.0);
+        label("BED ROOM", "9'-0\" x 9'-6\"", 19.5, 11.5, 3.6, 1.0);
+        label("HALL", "9'-11\" x 7'-11\"", 18.6, 14.2, 3.0, 1.0);
+        label("BED ROOM", "10'-11\" x 9'-4\"", 21.5, 24.4, 3.8, 1.0);
+        label("BATH", "5'-5\" x 6'-0\"", 10.6, 31.0, 2.4, 1.0);
+
+        // ================= SECOND FLOOR (floor level 19.0 ft) =================
+        CUR = G2;
+        slab(7.625, 25.875, 1.5, 12.95);
+        slab(11.0, 25.875, 12.95, 24.5);
+        slab(7.625, 25.875, 24.5, 32.933);
+        floor(8.0, 13.0, 1.875, 9.0, M.toilet);
+        floor(8.0, 13.5, 9.375, 12.575, M.lobby);
+        floor(13.375, 25.5, 3.075, 12.575, M.wood);
+        floor(11.0, 14.2, 12.95, 24.125, M.lobby);
+        floor(14.58, 25.5, 12.95, 24.125, M.wood);
+        terraceFloor(8.0, 25.5, 24.5, 32.558);
+        wall(7.625, 13.375, 1.5, 1.875, [[9.5, 11.5, 4.5, 6.5]]); // toilet north window
+        wall(7.625, 8.0, 1.875, 12.575);
+        wall(13.0, 13.375, 1.875, 9.375);
+        wall(7.625, 13.375, 9.0, 9.375, [DOOR(10.6, 12.8)]); // toilet door
+        wall(13.375, 25.875, 2.725, 3.075);
+        wall(25.5, 25.875, 3.075, 12.95, [[5.9, 9.9, 3.5, 7]]); // NE bedroom east window
+        wall(2.3, 10.8, 12.575, 12.95);
+        wall(13.9, 25.875, 12.575, 12.95); // open corridor between them
+        wall(13.525, 13.9, 9.375, 12.575, [DOOR(9.7, 12.2)]); // NE bedroom door
+        wall(2.3, 2.675, 12.95, 24.125, [[16.9, 19.7, 3.5, 8.0]]); // stair window
+        wall(14.2, 14.58, 12.95, 24.125, [DOOR(13.25, 15.8)]); // lower bedroom door
+        wall(25.5, 25.875, 12.95, 24.125, [[15.5, 19.5, 3, 7]]); // lower bedroom east window
+        wall(2.3, 25.875, 24.125, 24.5, [DOOR(11.1, 13.85)]); // terrace door
+        wall(7.625, 8.0, 24.5, 32.933, [], 3.5);
+        wall(7.625, 25.875, 32.558, 32.933, [], 3.5); // terrace parapets
+        bx(10.95, 11.05, 3.2, 3.3, 16.9, 22.85, S.walnut);
+        [16.9, 18.4, 19.9, 21.4, 22.85].forEach((z) =>
+          bx(10.95, 11.05, 0, 3.3, z - 0.04, z + 0.04, S.walnut),
+        ); // guard at the stair void
+        // toilet (7'-0" x 5'-0")
+        tiles(8.06, 12.94, 0, 4.2, 1.875, 1.935);
+        tiles(8.0, 8.06, 0, 4.2, 1.935, 9.0);
+        tiles(12.94, 13.0, 0, 4.2, 1.935, 9.0);
+        tiles(8.06, 10.6, 0, 4.2, 8.94, 9.0);
+        bx(8.06, 12.94, 4.2, 4.3, 1.935, 2.3, S.walnut);
+        cyl(12.3, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
+        ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
+        inGroup(8.06, 0, Math.PI / 2, () => {
+          wc(-3.6);
+          vanity(-6.4);
+        });
+        bx(9.6, 11.2, 0.04, 0.08, 4.0, 4.8, S.jute);
+        snake(12.4, 2.6);
+        // NE bedroom (12'-0" x 9'-4"): queen bed under the east window, wardrobe on the west
+        wardrobe(13.375, 15.375, 3.1, 8.6, "E");
+        bx(16.8, 23.8, 0.04, 0.1, 4.8, 11.0, S.jute);
+        inGroup(25.5, 7.9, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
+        plant(17.6, 3.8, 0.4, 0.9, 3.2);
+        // lower bedroom (10'-11" x 11'-2"): queen bed, head on the south wall, wardrobe on the north wall
+        wardrobe(19.5, 25.5, 12.95, 14.95, "S");
+        bx(14.8, 22.2, 0.04, 0.1, 17.0, 23.8, S.jute);
+        inGroup(18.5, 24.125, Math.PI, () => bedUnit([-3.1, 3.1]));
+        plant(24.8, 23.4, 0.4, 0.9, 3.2);
+        // terrace (17.5 x 8 ft): bistro set and planters
+        cyl(18.5, 28.6, 0.9, 2.3, 2.4, S.oak);
+        cyl(18.5, 28.6, 0.08, 0, 2.3, S.char);
+        cyl(18.5, 28.6, 0.5, 0, 0.06, S.char);
+        [
+          [17.1, 28.6],
+          [19.9, 28.6],
+        ].forEach((c) => {
+          bx(c[0] - 0.7, c[0] + 0.7, 1.4, 1.5, c[1] - 0.7, c[1] + 0.7, S.birch);
+          legs(
+            c[0] - 0.7,
+            c[0] + 0.7,
+            c[1] - 0.7,
+            c[1] + 0.7,
+            1.4,
+            0.1,
+            S.char,
+            0.04,
+          );
+        });
+        [
+          [8.9, 25.4],
+          [8.9, 31.8],
+          [24.6, 25.4],
+          [24.6, 31.8],
+          [16.0, 32.0],
+        ].forEach((p) => plant(p[0], p[1], 0.4, 0.8, 2.6));
+        label("C. TOILET", "7'-0\" x 5'-0\"", 11.0, 5.2, 3.4, 1.1);
+        label("BED ROOM", "12'-0\" x 9'-4\"", 19.5, 11.6, 3.6, 1.0);
+        label("BED ROOM", "10'-11\" x 11'-2\"", 20.5, 16.0, 3.8, 1.0);
+        label("TERRACE", null, 21.5, 26.2, 3.0, 0.8);
+        CUR = root;
+        document.querySelectorAll("[data-floor]").forEach((cb) =>
+          cb.addEventListener("change", () => {
+            [G0, G1, G2, G3, G4][+cb.dataset.floor].visible = cb.checked;
+          }),
+        );
+
+        // ======================= EXTERIOR FINISHING =======================
+        S.plinth = mat(0x6f6a63);
+        const G3 = new T.Group();
+        G3.position.y = 28.5;
+        root.add(G3); // roof, slab top at 28.5 ft
+        const G4 = new T.Group();
+        root.add(G4); // site: boundary wall, gates, paving, landscaping
+        // facade details per floor: dark stone plinth (ground) and a timber-slat feature wall on the stair tower (west face)
+        CUR = G0;
+        [
+          [7.625, 13.375, 1.44, 1.5],
+          [13.375, 25.875, 2.665, 2.725],
+          [25.875, 25.935, 2.725, 13.475],
+          [25.875, 25.935, 23.1, 32.767],
+          [8.542, 25.875, 32.767, 32.827],
+          [8.482, 8.542, 23.1, 32.767],
+          [7.565, 7.625, 1.5, 8.5],
+        ].forEach((r) => bx(r[0], r[1], 0, 1.5, r[2], r[3], S.plinth));
+        function slats(z0, z1, h, sill, head) {
+          for (let z = z0; z + 0.18 <= z1; z += 0.35) {
+            if (z + 0.18 > 16.9 && z < 19.7) {
+              bx(2.2, 2.3, 0, sill, z, z + 0.18, S.walnut);
+              bx(2.2, 2.3, head, h, z, z + 0.18, S.walnut);
+            } else bx(2.2, 2.3, 0, h, z, z + 0.18, S.walnut);
+          }
+        }
+        slats(13.1, 23.4, 9, 5.0, 8.5);
+        CUR = G1;
+        slats(12.6, 23.2, 9, 5.0, 8.5);
+        CUR = G2;
+        slats(12.6, 24.45, 9, 3.5, 8.0);
+        // roof: flat slab with 3 ft parapet and a water tank
+        CUR = G3;
+        const roofOutline = [
+          [7.625, 1.5],
+          [13.375, 1.5],
+          [13.375, 2.725],
+          [25.875, 2.725],
+          [25.875, 24.5],
+          [2.3, 24.5],
+          [2.3, 12.575],
+          [7.625, 12.575],
+        ];
+        const rs = new T.Shape();
+        roofOutline.forEach((p, i) =>
+          i ? rs.lineTo(p[0], p[1]) : rs.moveTo(p[0], p[1]),
+        );
+        const rg = new T.ExtrudeGeometry(rs, {
+          depth: 0.5,
+          bevelEnabled: false,
+        });
+        rg.rotateX(Math.PI / 2);
+        CUR.add(new T.Mesh(rg, M.sill));
+        wall(7.625, 13.375, 1.5, 1.875, [], 3);
+        wall(13.0, 13.375, 1.5, 3.075, [], 3);
+        wall(13.375, 25.875, 2.725, 3.075, [], 3);
+        wall(25.5, 25.875, 3.075, 24.5, [], 3);
+        wall(2.3, 25.875, 24.125, 24.5, [], 3);
+        wall(2.3, 2.675, 12.575, 24.125, [], 3);
+        wall(2.3, 8.0, 12.575, 12.95, [], 3);
+        wall(7.625, 8.0, 1.875, 12.575, [], 3);
+        // site
+        CUR = G4;
+        const PL = [
+          [0, 0],
+          [31.17, 3.2],
+          [32.2, 33.2],
+          [3.2, 33.2],
+        ];
+        const PW = mat(0xece3d3),
+          CAP = mat(0x3b3835);
+        function run(ax, az, bz_x, bz_z, h, t, m, y0) {
+          const L = Math.hypot(bz_x - ax, bz_z - az);
+          const me = new T.Mesh(new T.BoxGeometry(L, h, t), m);
+          me.position.set((ax + bz_x) / 2, (y0 || 0) + h / 2, (az + bz_z) / 2);
+          me.rotation.y = -Math.atan2(bz_z - az, bz_x - ax);
+          CUR.add(me);
+        }
+        function pillar(x, z, h) {
+          bx(x - 0.5, x + 0.5, 0, h, z - 0.5, z + 0.5, PW);
+          bx(x - 0.6, x + 0.6, h, h + 0.15, z - 0.6, z + 0.6, CAP);
+          ball(x, h + 0.55, z, 0.28, S.shade, 1);
+        }
+        const GATES = { 1: [[13.5, 21.5]], 3: [[9.0, 12.0]] }; // vehicle gate on the east edge (z range), pedestrian gate on the west edge
+        PL.forEach((A, i) => {
+          const B = PL[(i + 1) % 4],
+            dx = B[0] - A[0],
+            dz = B[1] - A[1],
+            L = Math.hypot(dx, dz),
+            nx = dz / L,
+            nz = -dx / L,
+            d = 0.25;
+          const P = (t) => [A[0] + dx * t + nx * d, A[1] + dz * t + nz * d];
+          const zOf = (t) => A[1] + dz * t;
+          const cuts = (GATES[i] || [])
+            .map((g) => g.map((z) => (z - A[1]) / dz))
+            .sort((p, q) => p[0] - q[0]);
+          let t0 = 0;
+          const pieces = [];
+          cuts.forEach((c) => {
+            const a = Math.min(c[0], c[1]),
+              b = Math.max(c[0], c[1]);
+            pieces.push([t0, a]);
+            t0 = b;
+          });
+          pieces.push([t0, 1]);
+          pieces.forEach((p) => {
+            if (p[1] - p[0] < 0.001) return;
+            const a = P(p[0]),
+              b = P(p[1]);
+            const hw = i === 1 ? 3.6 : 5;
+            run(a[0], a[1], b[0], b[1], hw, 0.5, PW);
+            run(a[0], a[1], b[0], b[1], 0.15, 0.62, CAP, hw);
+            if (i === 1) {
+              run(a[0], a[1], b[0], b[1], 0.8, 0.45, S.leaf, hw + 0.15);
+              for (let k = 0; k < 6; k++) {
+                const t = (k + 0.5) / 6,
+                  c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+                run(
+                  c[0] - 0.1,
+                  c[1] - 0.5,
+                  c[0] + 0.1,
+                  c[1] + 0.5,
+                  1.1 + (k % 3) * 0.4,
+                  0.56,
+                  S.leaf2,
+                  hw - 1.2 - (k % 3) * 0.3,
+                );
+              }
+            }
+          });
+          cuts.forEach((c) => {
+            [c[0], c[1]].forEach((t) => {
+              const p = P(t);
+              pillar(p[0], p[1], 6.2);
+            });
+          });
+          const q = P(0);
+          pillar(q[0] + nx * 0.1, q[1] + nz * 0.1, 6.0);
+          if (i === 3) {
+            const c = cuts[0],
+              h = P(Math.max(c[0], c[1]));
+            run(
+              h[0],
+              h[1],
+              h[0] - nx * 3.0,
+              h[1] - nz * 3.0,
+              4.6,
+              0.1,
+              S.walnut,
+              0.3,
+            );
+          } // pedestrian gate, open
+          if (i === 1) {
+            const c = cuts[0],
+              a = P(Math.max(c[0], c[1])),
+              b = P(Math.max(c[0], c[1]) + 0.27),
+              o = 0.7; // vehicle gate, slid open
+            run(
+              a[0] - nx * o,
+              a[1] - nz * o,
+              b[0] - nx * o,
+              b[1] - nz * o,
+              5.2,
+              0.12,
+              S.char,
+              0.3,
+            );
+            for (let k = 0; k < 5; k++)
+              run(
+                a[0] - nx * (o + 0.05),
+                a[1] - nz * (o + 0.05),
+                b[0] - nx * (o + 0.05),
+                b[1] - nz * (o + 0.05),
+                0.35,
+                0.04,
+                S.walnut,
+                0.6 + k * 0.9,
+              );
+          }
+        });
+        bx(31.0, 32.6, -0.05, 0.03, 13.5, 21.5, mat(0xb9b3a6)); // concrete apron at the vehicle gate
+        for (let k = 0; k < 4; k++)
+          bx(
+            2.0 + k * 2.0,
+            3.6 + k * 2.0,
+            -0.04,
+            0.03,
+            10.5,
+            12.0,
+            mat(0xa9a398),
+          ); // stepping stones to the west door
+        for (let k = 0; k < 3; k++)
+          bx(
+            4.2 + k * 1.4,
+            5.4 + k * 1.4,
+            -0.04,
+            0.03,
+            24.7,
+            26.1,
+            mat(0xa9a398),
+          ); // path from the back door
+        function tree(x, z, h) {
+          cyl(x, z, 0.25, 0, h * 0.45, S.walnut, 0.18);
+          ball(x, h * 0.62, z, h * 0.3, S.leaf, 1);
+          ball(x + h * 0.14, h * 0.5, z + 0.4, h * 0.2, S.leaf2, 1);
+          ball(x - h * 0.14, h * 0.55, z - 0.3, h * 0.22, S.leaf, 1);
+        }
+        tree(4.2, 4.6, 13);
+        tree(4.8, 29.8, 11);
+        [
+          [3.2, 7.0],
+          [6.4, 3.4],
+          [2.9, 27.6],
+          [6.9, 31.2],
+          [29.5, 8.0],
+          [29.8, 28.0],
+          [28.4, 31.0],
+        ].forEach((p) => ball(p[0], 0.8, p[1], 0.9, S.leaf2, 0.9));
+        CUR = root;
+
+        // ======================= FACADE FINISHES (from the reference photo) =======================
+        function mkTex(draw, w, h) {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          draw(c.getContext("2d"), w, h);
+          const t = new T.CanvasTexture(c);
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          return t;
+        }
+        const travT = mkTex(
+          (g, w, h) => {
+            g.fillStyle = "#d8c8a6";
+            g.fillRect(0, 0, w, h);
+            for (let i = 0; i < 46; i++) {
+              g.fillStyle = ["#c6b48d", "#e7dabb", "#b9a782", "#dfd1ae"][i % 4];
+              g.globalAlpha = 0.55;
+              g.fillRect(0, Math.random() * h, w, 1 + Math.random() * 3);
+            }
+            g.globalAlpha = 1;
+            g.fillStyle = "#b8a781";
+            g.fillRect(0, 0, w, 2);
+          },
+          128,
+          128,
+        );
+        const greyT = mkTex(
+          (g, w, h) => {
+            g.fillStyle = "#8f887d";
+            g.fillRect(0, 0, w, h);
+            for (let i = 0; i < 120; i++) {
+              g.fillStyle = i % 2 ? "#9a9388" : "#857e73";
+              g.globalAlpha = 0.35;
+              g.beginPath();
+              g.arc(
+                Math.random() * w,
+                Math.random() * h,
+                2 + Math.random() * 10,
+                0,
+                7,
+              );
+              g.fill();
+            }
+            g.globalAlpha = 1;
+            g.fillStyle = "#4f4b46";
+            g.fillRect(0, 0, w, 2);
+            g.fillRect(0, 0, 2, h);
+          },
+          128,
+          96,
+        );
+        const paveT = mkTex(
+          (g, w, h) => {
+            g.fillStyle = "#b9b3a8";
+            g.fillRect(0, 0, w, h);
+            for (let i = 0; i < 80; i++) {
+              g.fillStyle = i % 2 ? "#c4beb3" : "#aca69b";
+              g.globalAlpha = 0.3;
+              g.fillRect(Math.random() * w, Math.random() * h, 20, 12);
+            }
+            g.globalAlpha = 1;
+            g.fillStyle = "#7d786f";
+            g.fillRect(0, 0, w, 3);
+            g.fillRect(0, 0, 3, h);
+          },
+          128,
+          64,
+        );
+        function texMat(t, rx, ry) {
+          const c = t.clone();
+          c.needsUpdate = true;
+          c.wrapS = c.wrapT = T.RepeatWrapping;
+          c.repeat.set(rx, ry);
+          return new T.MeshLambertMaterial({ map: c });
+        }
+        const TIM = mat(0xa86f42),
+          GLOW = new T.MeshBasicMaterial({ color: 0xffc27a }),
+          DARK = mat(0x2a211a),
+          KERB = mat(0xc9c1b3),
+          WS = mat(0xf4f1ea),
+          SOIL = mat(0x3d2f25);
+        const COPPER = mat(0xb4673a),
+          PLA = mat(0xf0ebe3);
+        function cladE(xo, z0, z1, y0, y1, ops, kind, kindB) {
+          // stone cladding on an east-facing wall face, with holes for windows
+          const P = (a, b, ya, yb, k) => {
+            if (!k || b - a < 0.02 || yb - ya < 0.02) return;
+            const L = b - a,
+              Hh = yb - ya;
+            box(
+              xo,
+              xo + 0.07,
+              ya,
+              yb,
+              a,
+              b,
+              k === "trav"
+                ? texMat(travT, L / 4, Hh / 4)
+                : texMat(greyT, L / 4, Hh / 3),
+              false,
+            );
+          };
+          let cur = z0;
+          ops
+            .slice()
+            .sort((p, q) => p[0] - q[0])
+            .forEach((o) => {
+              P(cur, o[0], y0, y1, kind);
+              P(o[0], o[1], y0, o[2], kindB || kind);
+              P(o[0], o[1], o[3], y1, kind);
+              cur = o[1];
+            });
+          P(cur, z1, y0, y1, kind);
+        }
+        function slatsE(xo, z0, z1, y0, y1) {
+          bx(xo, xo + 0.02, y0, y1, z0, z1, DARK);
+          for (let z = z0 + 0.05; z + 0.14 <= z1; z += 0.3)
+            bx(xo, xo + 0.09, y0, y1, z, z + 0.14, TIM);
+          bx(xo, xo + 0.1, y1 - 0.35, y1 - 0.25, z0, z1, GLOW);
+        }
+        function bed(x0, x1, z0, z1, h) {
+          // planted bed: kerb, soil, grasses, shrubs
+          bx(x0, x1, 0, h, z0, z1, KERB);
+          bx(x0 + 0.05, x1 - 0.05, h, h + 0.05, z0 + 0.05, z1 - 0.05, SOIL);
+          const xc = (x0 + x1) / 2;
+          let i = 0;
+          for (let z = z0 + 0.5; z < z1 - 0.3; z += 0.8, i++) {
+            if (i % 3 === 0) ball(xc, h + 0.55, z, 0.5, S.leaf, 1.0);
+            else
+              cyl(
+                xc + (i % 2 ? 0.2 : -0.2),
+                z,
+                0.2,
+                h + 0.05,
+                h + 1.6 + (i % 3) * 0.3,
+                S.leaf2,
+                0,
+              );
+          }
+        }
+        // ---- ground: stone cladding, timber entrance wall, front door
+        CUR = G0;
+        cladE(
+          25.875,
+          23.1,
+          32.767,
+          0,
+          9,
+          [
+            [25.0, 27.0, 3, 7],
+            [29.6, 31.6, 3, 7],
+          ],
+          "trav",
+          "grey",
+        );
+        cladE(25.875, 2.725, 13.475, 0, 9, [[6.0, 11.0, 3, 7]], null, "grey");
+        slatsE(15.775, 13.55, 19.5, 0, 9);
+        bx(15.4, 15.775, 0, 9, 19.6, 19.85, M.wall);
+        bx(15.4, 15.775, 0, 9, 22.85, 23.1, M.wall);
+        bx(15.4, 15.775, 7.1, 9, 19.85, 22.85, M.wall);
+        bx(15.45, 15.7, 0, 7.1, 19.85, 19.95, DRF);
+        bx(15.45, 15.7, 0, 7.1, 22.75, 22.85, DRF);
+        bx(15.45, 15.7, 7.0, 7.1, 19.85, 22.85, DRF);
+        bx(15.5, 15.6, 0, 7, 19.95, 22.75, mat(0x8a5a34));
+        bx(15.6, 15.62, 0.3, 6.7, 20.2, 22.5, mat(0x7a4d2b));
+        bx(15.6, 15.66, 3.1, 3.9, 22.3, 22.4, S.steel); // timber front door
+        bx(15.8, 16.9, -0.04, 0.5, 19.9, 22.85, mat(0xb9b3a8)); // entrance step
+        ball(15.9, 6.0, 19.25, 0.17, GLOW, 1);
+        ball(15.9, 6.0, 22.4, 0.17, GLOW, 1);
+        // ---- first floor: stone cladding, glazed balcony door, timber wall, projecting balcony
+        CUR = G1;
+        cladE(25.875, 2.725, 12.95, 0, 9, [[5.6, 9.6, 3.5, 7]], "grey", "grey");
+        cladE(
+          25.875,
+          23.225,
+          32.933,
+          0,
+          9,
+          [[26.5, 30.5, 3, 7]],
+          "trav",
+          "grey",
+        );
+        slatsE(22.7, 13.1, 16.2, 0, 9);
+        slatsE(22.7, 19.2, 22.75, 0, 9);
+        slatsE(22.7, 16.2, 19.2, 7.1, 9);
+        bx(22.5, 22.52, 0, 6.9, 16.2, 19.2, GL); // glass balcony door
+        box(25.875, 28.9, -0.5, 0, 12.95, 22.85, WS, false);
+        terraceFloor(25.5, 28.9, 12.95, 22.85);
+        bx(28.85, 28.9, 0, 3.5, 12.95, 22.85, GL);
+        bx(25.875, 28.9, 0, 3.5, 12.9, 12.95, GL);
+        bx(25.875, 28.9, 0, 3.5, 22.85, 22.9, GL); // glass balustrade
+        bx(28.8, 28.95, 3.45, 3.55, 12.9, 22.9, S.steel);
+        bx(25.875, 28.95, 3.45, 3.55, 12.9, 12.97, S.steel);
+        bx(25.875, 28.95, 3.45, 3.55, 22.83, 22.9, S.steel);
+        bx(26.4, 28.0, 0.4, 1.4, 13.4, 15.0, S.oak);
+        bx(26.4, 26.8, 1.4, 2.6, 13.4, 15.0, S.oat);
+        bx(26.6, 28.0, 1.4, 1.6, 13.5, 14.9, S.cream); // balcony chair
+        cyl(28.4, 13.7, 0.4, 0, 1.5, S.oak);
+        plant(28.3, 21.9, 0.4, 0.9, 3.4);
+        bx(25.875, 28.4, -0.55, -0.15, 2.725, 12.9, S.char); // dark canopy with timber beams over the living-room windows
+        for (let k = 0; k < 7; k++)
+          bx(25.9 + k * 0.38, 26.1 + k * 0.38, -0.9, -0.55, 2.725, 12.9, TIM);
+        // ---- second floor: grey and white facade, canopy over the balcony, glazed terrace railing with planters
+        CUR = G2;
+        cladE(25.875, 2.725, 12.95, 0, 9, [[5.9, 9.9, 3.5, 7]], "grey", "grey");
+        cladE(25.875, 12.95, 24.5, 0, 9, [[15.5, 19.5, 3, 7]], null, "grey");
+        bx(25.875, 28.9, -0.5, -0.1, 12.95, 22.85, S.char);
+        for (let z = 13.1; z < 22.7; z += 0.55)
+          bx(25.875, 28.9, -0.8, -0.5, z, z + 0.28, TIM);
+        for (let z = 13.6; z < 22.6; z += 1.5)
+          cyl(27.4, z, 0.12, -0.82, -0.8, GLOW);
+        bx(25.5, 25.6, 0, 3.5, 24.5, 32.558, GL);
+        bx(25.45, 25.65, 3.45, 3.55, 24.5, 32.558, S.steel);
+        bed(23.9, 25.4, 24.8, 32.3, 0.9);
+        // ---- roof: temple shrine, timber tank screen, planted edge, projecting roof canopy
+        CUR = G3;
+        const TX = 20.5,
+          TZ = 6.5;
+        bx(TX - 2.2, TX + 2.2, 0, 5.5, TZ - 2.2, TZ + 2.2, PLA);
+        bx(TX + 2.2, TX + 2.28, 1.1, 4.3, TZ - 0.8, TZ + 0.8, TIM);
+        bx(TX + 2.28, TX + 2.3, 1.3, 4.1, TZ - 0.6, TZ + 0.6, GLOW);
+        bx(TX - 2.6, TX + 2.6, 5.5, 5.85, TZ - 2.6, TZ + 2.6, TIM);
+        const c1 = new T.Mesh(new T.ConeGeometry(3.75, 1.7, 4), COPPER);
+        c1.rotation.y = Math.PI / 4;
+        c1.position.set(TX, 6.7, TZ);
+        CUR.add(c1);
+        bx(TX - 1.3, TX + 1.3, 6.55, 8.2, TZ - 1.3, TZ + 1.3, PLA);
+        bx(TX - 1.75, TX + 1.75, 8.2, 8.5, TZ - 1.75, TZ + 1.75, TIM);
+        const c2 = new T.Mesh(new T.ConeGeometry(2.55, 1.4, 4), COPPER);
+        c2.rotation.y = Math.PI / 4;
+        c2.position.set(TX, 9.2, TZ);
+        CUR.add(c2);
+        cyl(TX, TZ, 0.07, 9.9, 11.3, COPPER);
+        ball(TX, 10.3, TZ, 0.2, COPPER, 1.2);
+        ball(TX, 11.4, TZ, 0.12, COPPER, 1.6);
+        const SX = 20.5,
+          SZ = 19.5; // water tank behind a timber slat screen
+        [
+          [-2.1, -2.1],
+          [2.1, -2.1],
+          [-2.1, 2.1],
+          [2.1, 2.1],
+        ].forEach((p) =>
+          bx(
+            SX + p[0] - 0.14,
+            SX + p[0] + 0.14,
+            0,
+            8,
+            SZ + p[1] - 0.14,
+            SZ + p[1] + 0.14,
+            TIM,
+          ),
+        );
+        for (let k = 0; k < 11; k++) {
+          const o = -1.8 + k * 0.36;
+          bx(SX - 2.1 - 0.08, SX - 2.1 + 0.08, 0, 8, SZ + o, SZ + o + 0.2, TIM);
+          bx(SX + 2.1 - 0.08, SX + 2.1 + 0.08, 0, 8, SZ + o, SZ + o + 0.2, TIM);
+          bx(SX + o, SX + o + 0.2, 0, 8, SZ - 2.1 - 0.08, SZ - 2.1 + 0.08, TIM);
+          bx(SX + o, SX + o + 0.2, 0, 8, SZ + 2.1 - 0.08, SZ + 2.1 + 0.08, TIM);
+        }
+        bx(SX - 2.3, SX + 2.3, 8, 8.25, SZ - 2.3, SZ + 2.3, S.char);
+        cyl(SX, SZ, 1.5, 0.2, 4.4, S.char);
+        cyl(SX, SZ, 1.5, 4.4, 4.55, S.char, 1.2);
+        bed(23.3, 25.4, 3.4, 10.4, 1.1);
+        bed(23.3, 25.4, 11.4, 16.6, 1.1);
+        bed(23.3, 25.4, 17.6, 23.9, 1.1); // roof garden along the east parapet
+        bx(25.875, 28.9, -0.5, -0.1, 2.725, 24.5, S.char); // roof canopy, 3 ft overhang, timber soffit
+        for (let z = 2.9; z < 24.3; z += 0.55)
+          bx(25.875, 28.9, -0.8, -0.5, z, z + 0.28, TIM);
+        // ---- site: paved forecourt, ivy-clad low front walls
+        CUR = G4;
+        const pv = new T.Mesh(
+          new T.PlaneGeometry(32.4 - 15.8, 23.1 - 13.5),
+          texMat(paveT, (32.4 - 15.8) / 4, (23.1 - 13.5) / 2.5),
+        );
+        pv.rotation.x = -Math.PI / 2;
+        pv.position.set((32.4 + 15.8) / 2, 0.056, (23.1 + 13.5) / 2);
+        pv.receiveShadow = true;
+        CUR.add(pv);
+        bx(31.2, 32.4, 0.0, 0.12, 13.5, 13.75, mat(0x8d887e));
+        bx(31.2, 32.4, 0.0, 0.12, 21.25, 21.5, mat(0x8d887e));
+        CUR = root;
+        (function loop() {
+          controls.update();
+          renderer.render(scene, camera);
+          requestAnimationFrame(loop);
+        })();
+      })();
+    </script>
+  </body>
+</html>
