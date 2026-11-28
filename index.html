@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Fasku House Model</title>
+    <title>Ground floor dollhouse model</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E"
@@ -451,14 +451,17 @@
         wall(10.2, 10.575, 8.5, 13.075, [DOOR(10.0, 12.5)]); // D2, 2'-6"
         // living
         wall(13.375, 25.875, 2.725, 3.075);
-        wall(25.5, 25.875, 3.075, 13.075, [[6.0, 11.0, 3, 7]]); // living east window, 5 ft
+        wall(25.5, 25.875, 3.075, 13.075, [[6.075, 10.075, 3.5, 7]]); // living east window, 5 ft
         wall(15.4, 25.875, 13.075, 13.45);
         // stair enclosure and kitchen north wall
-        wall(2.3, 11.0, 13.075, 13.45);
-        wall(2.3, 2.675, 13.45, 23.1, [[16.9, 19.7, 5.0, 8.5]]); // stair window above the landing
-        wall(2.3, 25.875, 23.1, 23.475, [DOOR(11.1, 14.0)]); // D3 kitchen door 2'-10"; no direct kitchen-to-parking door
+        wall(2.3, 11.0, 13.075, 13.45, [[3.2, 5.4, 5.0, 8.5]]);
+        wall(2.3, 2.675, 13.45, 23.1); // stair window above the landing
+        wall(2.3, 25.875, 23.1, 23.475, [
+          [3.2, 5.4, 5.0, 8.5],
+          DOOR(11.1, 14.0),
+        ]); // D3 kitchen door 2'-10"; no direct kitchen-to-parking door
         // parking side wall
-        wall(15.4, 15.775, 13.45, 19.6);
+        wall(15.4, 15.775, 13.45, 19.6, [[17.3, 18.8, 3.0, 6.5]]); // small window beside the main door
         // kitchen
         wall(8.542, 8.917, 23.475, 32.392, [
           DOOR(24.1, 26.7),
@@ -466,8 +469,8 @@
         ]); // dining back door moved north, 4 ft window centered on the table        // window on west wall
         wall(8.542, 25.875, 32.392, 32.767);
         wall(25.5, 25.875, 23.475, 32.392, [
-          [25.0, 27.0, 3, 7],
-          [29.6, 31.6, 3, 7],
+          [24.7, 26.7, 3, 7],
+          [29.16, 31.16, 3, 7],
         ]); // kitchen east: two 2 ft x 4 ft windows, first one centered over the sink
 
         // ---------- stair: dog-leg, clockwise seen from above ----------
@@ -720,12 +723,12 @@
           );
         bx(16.4, 17.4, 1.75, 2.6, 11.7, 12.3, S.sage);
         bx(21.0, 22.0, 1.75, 2.6, 11.7, 12.3, S.terra);
-        legs(22.9, 25.3, 6.6, 9.1, 0.5, 0.12, S.walnut, 0.1); // lounge chair, 2.4 x 2.5 ft, back under the window sill
-        bx(22.9, 25.3, 0.5, 1.4, 6.6, 9.1, S.walnut);
-        bx(23.1, 24.9, 1.4, 1.8, 6.8, 8.9, S.cream);
-        bx(24.8, 25.3, 1.4, 2.7, 6.6, 9.1, S.cream);
-        bx(22.9, 24.8, 1.4, 2.1, 6.6, 6.9, S.walnut);
-        bx(22.9, 24.8, 1.4, 2.1, 8.8, 9.1, S.walnut);
+        legs(22.9, 25.3, 6.825, 9.325, 0.5, 0.12, S.walnut, 0.1); // lounge chair, 2.4 x 2.5 ft, back under the window sill
+        bx(22.9, 25.3, 0.5, 1.4, 6.825, 9.325, S.walnut);
+        bx(23.1, 24.9, 1.4, 1.8, 7.025, 9.125, S.cream);
+        bx(24.8, 25.3, 1.4, 2.7, 6.825, 9.325, S.cream);
+        bx(22.9, 24.8, 1.4, 2.1, 6.825, 7.125, S.walnut);
+        bx(22.9, 24.8, 1.4, 2.1, 9.025, 9.325, S.walnut);
         cyl(24.7, 11.9, 0.4, 0, 0.08, S.char);
         cyl(24.7, 11.9, 0.04, 0, 5.2, S.char);
         cyl(24.7, 11.9, 0.55, 5.0, 5.9, S.shade, 0.35); // floor lamp
@@ -761,23 +764,23 @@
         bx(23.6, 25.5, 0, 0.3, 23.5, 32.392, S.char); // flat-front walnut base cabinets, handleless
         bx(23.5, 25.5, 0.3, 2.8, 23.5, 32.392, S.walnut);
         bx(23.4, 25.5, 2.8, 2.95, 23.5, 32.392, S.stone); // white stone worktop
-        [25.4, 27.4, 29.6, 31.0].forEach((z) =>
+        [26.75, 29.1, 30.7].forEach((z) =>
           bx(23.47, 23.5, 0.35, 2.75, z - 0.01, z + 0.01, S.char),
         );
         bx(23.47, 23.5, 1.55, 1.58, 23.5, 32.392, S.char);
-        bx(23.95, 25.1, 2.95, 3.0, 24.9, 27.1, S.steel); // sink under the north window
-        cyl(25.25, 26.0, 0.05, 2.95, 3.5, S.steel);
-        bx(24.7, 25.3, 3.45, 3.5, 25.97, 26.03, S.steel);
-        bx(23.8, 25.2, 2.95, 3.0, 27.7, 29.3, S.char); // built-in cooktop
+        bx(23.95, 25.1, 2.95, 3.0, 24.6, 26.8, S.steel); // sink under the north window
+        cyl(25.25, 25.7, 0.05, 2.95, 3.5, S.steel);
+        bx(24.7, 25.3, 3.45, 3.5, 25.67, 25.73, S.steel);
+        bx(23.8, 25.2, 2.95, 3.0, 27.18, 28.68, S.char); // built-in cooktop
         [
-          [24.15, 28.1],
-          [24.15, 28.9],
-          [24.85, 28.1],
-          [24.85, 28.9],
+          [24.15, 27.55],
+          [24.15, 28.3],
+          [24.85, 27.55],
+          [24.85, 28.3],
         ].forEach((p) => cyl(p[0], p[1], 0.22, 3.0, 3.03, S.steel));
-        bx(24.3, 25.5, 4.6, 5.0, 27.3, 29.3, S.steel); // hood and wall cabinet, only on the wall between the windows
-        bx(24.6, 25.5, 5.0, 7.5, 27.2, 29.4, S.walnut);
-        bx(24.58, 24.6, 5.0, 7.5, 28.29, 28.31, S.char);
+        bx(24.3, 25.5, 4.6, 5.0, 27.0, 28.86, S.steel); // hood and wall cabinet, only on the wall between the windows
+        bx(24.6, 25.5, 5.0, 7.5, 26.83, 29.03, S.walnut);
+        bx(24.58, 24.6, 5.0, 7.5, 27.92, 27.94, S.char);
         bx(21.2, 23.5, 0, 5.8, 29.9, 32.392, S.walnut); // walnut-faced fridge, 2.3 x 2.5 x 5.8 ft
         bx(21.15, 21.2, 3.8, 3.84, 29.9, 32.392, S.char);
         bx(21.15, 21.2, 2.4, 3.4, 30.3, 30.34, S.char);
@@ -1030,7 +1033,7 @@
           bx(cx - 0.2, cx - 0.05, 3.45, 3.65, 0.035, 0.055, S.brass);
           bx(cx + 0.05, cx + 0.2, 3.45, 3.65, 0.035, 0.055, S.brass);
         }
-        function vanity(cx) {
+        function vanity(cx, sc) {
           bx(cx - 1.0, cx + 1.0, 1.3, 2.5, 0.065, 1.05, S.walnut);
           bx(cx - 1.0, cx + 1.0, 2.5, 3.0, 0.065, 1.05, S.white);
           bx(cx - 0.8, cx + 0.8, 3.0, 3.03, 0.2, 0.9, S.steel);
@@ -1046,8 +1049,10 @@
           const r = new T.Mesh(new T.TorusGeometry(0.9, 0.03, 8, 32), S.brass);
           r.position.set(cx, 5.5, 0.05);
           CUR.add(r);
-          bx(cx + 1.25, cx + 1.35, 5.5, 5.58, 0, 0.35, S.brass);
-          ball(cx + 1.3, 5.55, 0.4, 0.22, S.shade, 1);
+          if (sc !== false) {
+            bx(cx + 1.25, cx + 1.35, 5.5, 5.58, 0, 0.35, S.brass);
+            ball(cx + 1.3, 5.55, 0.4, 0.22, S.shade, 1);
+          }
         }
         function sofaE(x0, x1, z0, z1) {
           // sofa with its back on the east side
@@ -1121,43 +1126,50 @@
         }
 
         // ================= FIRST FLOOR (floor level 9.5 ft) =================
+        // Shared grid on all floors: cross walls A z 13.075-13.45, B z 23.1-23.475, south wall z 32.392-32.767,
+        // north-block west wall x 7.625-8.0, south-block west wall x 8.542-8.917, stair west wall x 2.3-2.675, east wall x 25.5-25.875.
         CUR = G1;
-        slab(7.625, 25.875, 1.5, 12.95);
-        slab(11.0, 25.875, 12.95, 23.225);
-        slab(7.625, 25.875, 23.225, 32.933);
+        slab(7.625, 25.875, 1.5, 13.45);
+        slab(11.0, 25.875, 13.45, 23.475);
+        slab(8.542, 25.875, 23.475, 32.767);
         floor(8.0, 16.0, 1.875, 7.283, M.toilet);
-        floor(8.0, 16.5, 7.658, 12.575, M.wood);
-        floor(16.5, 25.5, 3.075, 12.575, M.wood);
-        floor(11.0, 14.4, 12.95, 22.85, M.lobby);
-        floor(14.4, 22.325, 12.95, 22.85, M.wood);
-        terraceFloor(22.7, 25.5, 12.95, 22.85);
-        floor(14.58, 25.5, 23.225, 32.558, M.wood);
-        floor(8.0, 13.425, 26.525, 32.558, M.toilet);
-        floor(8.0, 14.2, 23.225, 26.15, M.lobby);
-        wall(7.625, 16.375, 1.5, 1.875, [[9.0, 10.6, 4.5, 6.5]]); // bath 1 north window
-        wall(7.625, 8.0, 1.875, 12.575);
+        floor(8.0, 16.5, 7.658, 13.075, M.wood);
+        floor(16.5, 25.5, 3.075, 13.075, M.wood);
+        floor(11.0, 14.4, 13.45, 23.475, M.lobby);
+        floor(14.4, 22.325, 13.45, 23.1, M.wood);
+        terraceFloor(22.7, 25.5, 13.45, 23.1);
+        floor(14.58, 25.5, 23.475, 32.392, M.wood);
+        floor(8.917, 14.2, 26.525, 32.392, M.toilet);
+        floor(8.917, 14.2, 23.475, 26.15, M.lobby);
+        wall(7.625, 16.375, 1.5, 1.875);
+        wall(7.625, 8.0, 1.875, 13.075, [[4.0, 6.0, 4.5, 6.5]]); // bath 1 west window, same place as the ground-floor washroom
         wall(16.0, 16.375, 1.875, 7.658);
         wall(7.625, 16.375, 7.283, 7.658, [DOOR(13.75, 15.95)]); // bath 1 door
         wall(16.0, 25.875, 2.725, 3.075);
-        wall(25.5, 25.875, 3.075, 12.95, [[5.6, 9.6, 3.5, 7]]); // bedroom 1 east window
-        wall(2.3, 25.875, 12.575, 12.95, [DOOR(14.25, 16.95)]); // door from the hall into bedroom 1 / dressing area
-        wall(2.3, 2.675, 12.95, 22.85, [[16.9, 19.7, 5.0, 8.5]]); // stair window above the landing
-        wall(14.025, 14.4, 15.8, 22.85);
-        wall(22.325, 22.7, 12.95, 22.85, [DOOR(16.2, 19.2)]);
-        // east terrace edge is now a projecting balcony (see facade section)
-        wall(2.3, 25.875, 22.85, 23.225, [DOOR(14.25, 16.95)]); // door from the hall into bedroom 2
-        wall(7.625, 8.0, 23.225, 32.933, [[27.4, 29.4, 4.5, 6.5]]); // bath 2 west window
-        wall(14.2, 14.58, 23.225, 26.15);
-        wall(13.425, 14.58, 26.15, 32.558);
-        wall(7.625, 13.425, 26.15, 26.525, [DOOR(11.3, 13.2)]); // bath 2 door
-        wall(25.5, 25.875, 23.225, 32.558, [[26.5, 30.5, 3, 7]]); // bedroom 2 east window
-        wall(7.625, 25.875, 32.558, 32.933);
+        wall(25.5, 25.875, 3.075, 13.45, [[6.075, 10.075, 3.5, 7]]); // bedroom 1 east window, same as the floors above and below
+        wall(2.3, 25.875, 13.075, 13.45, [
+          [3.2, 5.4, 5.0, 8.5],
+          DOOR(14.7, 17.4),
+        ]); // wall A: stair window, door from the hall into bedroom 1
+        wall(2.3, 2.675, 13.45, 23.1);
+        wall(14.025, 14.4, 15.8, 23.1);
+        wall(22.325, 22.7, 13.45, 23.1, [DOOR(16.775, 19.775)]); // glazed balcony door, centred on the middle bay
+        wall(2.3, 11.0, 23.1, 23.475, [[3.2, 5.4, 5.0, 8.5]]); // wall B: stair window; the corridor stays open to the bath
+        wall(14.2, 25.875, 23.1, 23.475, [DOOR(14.7, 17.4)]); // door from the hall into bedroom 2
+        wall(8.542, 8.917, 23.475, 32.392, [[28.4, 30.4, 4.5, 6.5]]); // bath 2 west window (centre in line with the ground-floor window)
+        wall(14.2, 14.58, 23.475, 32.392);
+        wall(8.542, 14.2, 26.15, 26.525, [DOOR(11.3, 13.2)]); // bath 2 door
+        wall(25.5, 25.875, 23.475, 32.392, [
+          [24.7, 26.7, 3, 7],
+          [29.16, 31.16, 3, 7],
+        ]); // bedroom 2 east windows, same as the kitchen below
+        wall(8.542, 25.875, 32.392, 32.767);
         stairUp();
         bx(10.95, 11.05, 3.2, 3.3, 16.9, 19.65, S.walnut);
         [16.9, 18.3, 19.65].forEach((z) =>
           bx(10.95, 11.05, 0, 3.3, z - 0.04, z + 0.04, S.walnut),
         ); // guard at the stair void
-        // bath 1 (8'-0" x 5'-5"): sage tile, terrazzo, wall-hung WC, floating vanity
+        // bath 1: sage tile, terrazzo, wall-hung WC, floating vanity
         tiles(8.06, 15.94, 0, 4.2, 1.875, 1.935);
         tiles(8.0, 8.06, 0, 4.2, 1.935, 7.283);
         tiles(15.94, 16.0, 0, 4.2, 1.935, 7.283);
@@ -1175,29 +1187,29 @@
         bx(9.4, 11.0, 0.04, 0.08, 4.3, 5.1, S.jute);
         // dressing area: walnut wardrobe, counter with mirror
         wardrobe(8.0, 10.0, 7.8, 10.9, "E");
-        bx(10.0, 16.8, 0, 2.9, 10.95, 12.575, S.walnut);
-        bx(10.0, 16.8, 2.9, 3.05, 10.95, 12.575, S.stone);
-        cyl(16.8, 11.76, 0.81, 0, 2.9, S.walnut);
-        cyl(16.8, 11.76, 0.81, 2.9, 3.05, S.stone);
+        bx(10.0, 16.8, 0, 2.9, 11.45, 13.075, S.walnut);
+        bx(10.0, 16.8, 2.9, 3.05, 11.45, 13.075, S.stone);
+        cyl(16.8, 12.26, 0.81, 0, 2.9, S.walnut);
+        cyl(16.8, 12.26, 0.81, 2.9, 3.05, S.stone);
         const mir1 = new T.Mesh(
           new T.CylinderGeometry(0.9, 0.9, 0.04, 28),
           S.steel,
         );
         mir1.rotation.x = Math.PI / 2;
-        mir1.position.set(13.4, 5.2, 12.56);
+        mir1.position.set(13.4, 5.2, 13.06);
         CUR.add(mir1);
         const ring1 = new T.Mesh(
           new T.TorusGeometry(0.9, 0.03, 8, 32),
           S.brass,
         );
         ring1.rotation.y = Math.PI;
-        ring1.position.set(13.4, 5.2, 12.55);
+        ring1.position.set(13.4, 5.2, 13.05);
         CUR.add(ring1);
-        // bedroom 1 (9'-0" x 9'-6"): queen bed, head on the east wall under the window
-        bx(16.8, 23.8, 0.04, 0.1, 4.6, 10.6, S.jute);
-        inGroup(25.5, 7.6, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
+        // bedroom 1: queen bed centred on the window
+        bx(16.8, 23.8, 0.04, 0.1, 5.1, 11.0, S.jute);
+        inGroup(25.5, 8.075, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
         plant(17.3, 3.8, 0.4, 0.9, 3.2);
-        // hall (9'-11" x 7'-11"): sofa, bookshelf, lamp
+        // hall: sofa, bookshelf, lamp
         bx(16.6, 22.2, 0.04, 0.1, 16.0, 21.8, S.jute);
         sofaE(19.6, 22.3, 16.4, 21.4);
         bx(14.4, 15.3, 0, 3.6, 16.0, 19.4, S.walnut);
@@ -1212,61 +1224,65 @@
         cyl(22.0, 15.0, 0.04, 0, 5.2, S.char);
         cyl(22.0, 15.0, 0.5, 5.0, 5.8, S.shade, 0.32);
         plant(22.0, 22.3, 0.4, 0.9, 3.2);
-        [14.0, 18.0, 21.6].forEach((z) => plant(24.9, z, 0.3, 0.6, 2.0)); // terrace planters
-        // bedroom 2 (10'-11" x 9'-4"): queen bed, head on the south wall, wardrobe, window
-        bx(16.4, 23.8, 0.04, 0.1, 25.4, 31.0, S.jute);
-        inGroup(21.1, 32.558, Math.PI, () => bedUnit([-3.1]));
-        wardrobe(14.58, 18.58, 30.558, 32.558, "N");
-        plant(24.7, 24.0, 0.4, 0.9, 3.2);
-        // bath 2 (5'-5" x 6'-0")
-        tiles(8.0, 8.06, 0, 4.2, 26.525, 32.558);
-        tiles(8.06, 11.3, 0, 4.2, 26.465, 26.525);
-        tiles(13.365, 13.425, 0, 4.2, 26.525, 32.558);
-        tiles(8.06, 13.365, 0, 4.2, 32.498, 32.558);
-        inGroup(8.06, 0, Math.PI / 2, () => {
-          wc(-28.0);
-          vanity(-30.6);
+        [14.6, 18.275, 21.95].forEach((z) => plant(24.9, z, 0.3, 0.6, 2.0)); // terrace planters, symmetric about the balcony door
+        // bedroom 2: queen bed, head on the south wall, wardrobe
+        bx(16.4, 23.8, 0.04, 0.1, 25.9, 31.0, S.jute);
+        inGroup(21.1, 32.392, Math.PI, () => bedUnit([-3.1]));
+        wardrobe(14.58, 18.58, 30.392, 32.392, "N");
+        plant(24.7, 24.2, 0.4, 0.9, 3.2);
+        // bath 2
+        tiles(8.917, 8.977, 0, 4.2, 26.525, 32.392);
+        tiles(8.977, 11.3, 0, 4.2, 26.465, 26.525);
+        tiles(14.14, 14.2, 0, 4.2, 26.525, 32.392);
+        tiles(8.977, 14.14, 0, 4.2, 32.332, 32.392);
+        inGroup(8.977, 0, Math.PI / 2, () => {
+          wc(-27.4);
+          vanity(-31.3, false);
         });
-        bx(9.6, 11.2, 0.04, 0.08, 28.6, 29.4, S.jute);
-        snake(13.0, 31.8);
+        bx(10.4, 11.8, 0.04, 0.08, 28.4, 29.2, S.jute);
+        snake(13.6, 31.6);
         label("BATH", "8'-0\" x 5'-5\"", 12.2, 5.4, 2.6, 1.0);
-        label("DRESSING", "8'-0\" x 4'-11\"", 13.0, 9.2, 3.6, 1.0);
-        label("BED ROOM", "9'-0\" x 9'-6\"", 19.5, 11.5, 3.6, 1.0);
-        label("HALL", "9'-11\" x 7'-11\"", 18.6, 14.2, 3.0, 1.0);
-        label("BED ROOM", "10'-11\" x 9'-4\"", 21.5, 24.4, 3.8, 1.0);
-        label("BATH", "5'-5\" x 6'-0\"", 10.6, 31.0, 2.4, 1.0);
+        label("DRESSING", "8'-0\" x 5'-5\"", 13.0, 9.6, 3.6, 1.0);
+        label("BED ROOM", "9'-0\" x 10'-0\"", 19.5, 11.9, 3.6, 1.0);
+        label("HALL", "7'-11\" x 9'-8\"", 18.6, 14.4, 3.0, 1.0);
+        label("BED ROOM", "10'-11\" x 8'-11\"", 21.5, 24.3, 3.8, 1.0);
+        label("BATH", "5'-3\" x 5'-10\"", 11.6, 30.4, 2.4, 1.0);
 
         // ================= SECOND FLOOR (floor level 19.0 ft) =================
         CUR = G2;
-        slab(7.625, 25.875, 1.5, 12.95);
-        slab(11.0, 25.875, 12.95, 24.5);
-        slab(7.625, 25.875, 24.5, 32.933);
+        slab(7.625, 25.875, 1.5, 13.45);
+        slab(11.0, 25.875, 13.45, 23.475);
+        slab(8.542, 25.875, 23.475, 32.767);
         floor(8.0, 13.0, 1.875, 9.0, M.toilet);
-        floor(8.0, 13.5, 9.375, 12.575, M.lobby);
-        floor(13.375, 25.5, 3.075, 12.575, M.wood);
-        floor(11.0, 14.2, 12.95, 24.125, M.lobby);
-        floor(14.58, 25.5, 12.95, 24.125, M.wood);
-        terraceFloor(8.0, 25.5, 24.5, 32.558);
-        wall(7.625, 13.375, 1.5, 1.875, [[9.5, 11.5, 4.5, 6.5]]); // toilet north window
-        wall(7.625, 8.0, 1.875, 12.575);
+        floor(8.0, 13.5, 9.375, 13.075, M.lobby);
+        floor(13.375, 25.5, 3.075, 13.075, M.wood);
+        floor(10.8, 13.9, 13.075, 13.45, M.lobby);
+        floor(11.0, 14.2, 13.45, 23.475, M.lobby);
+        floor(14.58, 25.5, 13.45, 23.1, M.wood);
+        terraceFloor(8.917, 25.5, 23.475, 32.392);
+        wall(7.625, 13.375, 1.5, 1.875);
+        wall(7.625, 8.0, 1.875, 13.075, [[4.0, 6.0, 4.5, 6.5]]); // toilet west window, same place as the floors below
         wall(13.0, 13.375, 1.875, 9.375);
         wall(7.625, 13.375, 9.0, 9.375, [DOOR(10.6, 12.8)]); // toilet door
         wall(13.375, 25.875, 2.725, 3.075);
-        wall(25.5, 25.875, 3.075, 12.95, [[5.9, 9.9, 3.5, 7]]); // NE bedroom east window
-        wall(2.3, 10.8, 12.575, 12.95);
-        wall(13.9, 25.875, 12.575, 12.95); // open corridor between them
-        wall(13.525, 13.9, 9.375, 12.575, [DOOR(9.7, 12.2)]); // NE bedroom door
-        wall(2.3, 2.675, 12.95, 24.125, [[16.9, 19.7, 3.5, 8.0]]); // stair window
-        wall(14.2, 14.58, 12.95, 24.125, [DOOR(13.25, 15.8)]); // lower bedroom door
-        wall(25.5, 25.875, 12.95, 24.125, [[15.5, 19.5, 3, 7]]); // lower bedroom east window
-        wall(2.3, 25.875, 24.125, 24.5, [DOOR(11.1, 13.85)]); // terrace door
-        wall(7.625, 8.0, 24.5, 32.933, [], 3.5);
-        wall(7.625, 25.875, 32.558, 32.933, [], 3.5); // terrace parapets
+        wall(25.5, 25.875, 3.075, 13.45, [[6.075, 10.075, 3.5, 7]]); // NE bedroom east window, same as the floors below
+        wall(2.3, 10.8, 13.075, 13.45, [[3.2, 5.4, 3.5, 8.0]]);
+        wall(13.9, 25.875, 13.075, 13.45); // wall A, corridor open between
+        wall(13.525, 13.9, 9.375, 13.075, [DOOR(10.1, 12.7)]); // NE bedroom door
+        wall(2.3, 2.675, 13.45, 23.1);
+        wall(14.2, 14.58, 13.45, 23.1, [DOOR(13.75, 16.3)]); // lower bedroom door
+        wall(25.5, 25.875, 13.45, 23.1, [[16.275, 20.275, 3, 7]]); // lower bedroom east window, centred on the middle bay
+        wall(2.3, 25.875, 23.1, 23.475, [
+          [3.2, 5.4, 3.5, 8.0],
+          DOOR(11.1, 14.0),
+        ]); // wall B, terrace door in line with the ground-floor kitchen door
+        wall(8.542, 8.917, 23.475, 32.767, [], 3.5);
+        wall(8.542, 25.875, 32.392, 32.767, [], 3.5); // terrace parapets
         bx(10.95, 11.05, 3.2, 3.3, 16.9, 22.85, S.walnut);
         [16.9, 18.4, 19.9, 21.4, 22.85].forEach((z) =>
           bx(10.95, 11.05, 0, 3.3, z - 0.04, z + 0.04, S.walnut),
         ); // guard at the stair void
-        // toilet (7'-0" x 5'-0")
+        // toilet
         tiles(8.06, 12.94, 0, 4.2, 1.875, 1.935);
         tiles(8.0, 8.06, 0, 4.2, 1.935, 9.0);
         tiles(12.94, 13.0, 0, 4.2, 1.935, 9.0);
@@ -1276,27 +1292,27 @@
         ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
         inGroup(8.06, 0, Math.PI / 2, () => {
           wc(-3.6);
-          vanity(-6.4);
+          vanity(-7.6, false);
         });
         bx(9.6, 11.2, 0.04, 0.08, 4.0, 4.8, S.jute);
         snake(12.4, 2.6);
-        // NE bedroom (12'-0" x 9'-4"): queen bed under the east window, wardrobe on the west
+        // NE bedroom: bed centred on the window, wardrobe on the west
         wardrobe(13.375, 15.375, 3.1, 8.6, "E");
-        bx(16.8, 23.8, 0.04, 0.1, 4.8, 11.0, S.jute);
-        inGroup(25.5, 7.9, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
+        bx(16.8, 23.8, 0.04, 0.1, 5.1, 11.0, S.jute);
+        inGroup(25.5, 8.075, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
         plant(17.6, 3.8, 0.4, 0.9, 3.2);
-        // lower bedroom (10'-11" x 11'-2"): queen bed, head on the south wall, wardrobe on the north wall
-        wardrobe(19.5, 25.5, 12.95, 14.95, "S");
-        bx(14.8, 22.2, 0.04, 0.1, 17.0, 23.8, S.jute);
-        inGroup(18.5, 24.125, Math.PI, () => bedUnit([-3.1, 3.1]));
-        plant(24.8, 23.4, 0.4, 0.9, 3.2);
-        // terrace (17.5 x 8 ft): bistro set and planters
-        cyl(18.5, 28.6, 0.9, 2.3, 2.4, S.oak);
-        cyl(18.5, 28.6, 0.08, 0, 2.3, S.char);
-        cyl(18.5, 28.6, 0.5, 0, 0.06, S.char);
+        // lower bedroom: bed centred on the south wall, wardrobe on the north wall
+        wardrobe(19.5, 25.5, 13.45, 15.45, "S");
+        bx(14.8, 22.2, 0.04, 0.1, 17.0, 22.8, S.jute);
+        inGroup(18.5, 23.1, Math.PI, () => bedUnit([-3.1, 3.1]));
+        plant(24.8, 22.4, 0.4, 0.9, 3.2);
+        // terrace: bistro set and planters
+        cyl(18.5, 28.0, 0.9, 2.3, 2.4, S.oak);
+        cyl(18.5, 28.0, 0.08, 0, 2.3, S.char);
+        cyl(18.5, 28.0, 0.5, 0, 0.06, S.char);
         [
-          [17.1, 28.6],
-          [19.9, 28.6],
+          [17.1, 28.0],
+          [19.9, 28.0],
         ].forEach((c) => {
           bx(c[0] - 0.7, c[0] + 0.7, 1.4, 1.5, c[1] - 0.7, c[1] + 0.7, S.birch);
           legs(
@@ -1311,16 +1327,14 @@
           );
         });
         [
-          [8.9, 25.4],
-          [8.9, 31.8],
-          [24.6, 25.4],
-          [24.6, 31.8],
-          [16.0, 32.0],
+          [9.7, 24.4],
+          [9.7, 31.6],
+          [16.0, 31.6],
         ].forEach((p) => plant(p[0], p[1], 0.4, 0.8, 2.6));
         label("C. TOILET", "7'-0\" x 5'-0\"", 11.0, 5.2, 3.4, 1.1);
-        label("BED ROOM", "12'-0\" x 9'-4\"", 19.5, 11.6, 3.6, 1.0);
-        label("BED ROOM", "10'-11\" x 11'-2\"", 20.5, 16.0, 3.8, 1.0);
-        label("TERRACE", null, 21.5, 26.2, 3.0, 0.8);
+        label("BED ROOM", "12'-1\" x 10'-0\"", 19.5, 11.9, 3.6, 1.0);
+        label("BED ROOM", "10'-11\" x 9'-8\"", 20.5, 16.4, 3.8, 1.0);
+        label("TERRACE", null, 21.5, 25.4, 3.0, 0.8);
         CUR = root;
         document.querySelectorAll("[data-floor]").forEach((cb) =>
           cb.addEventListener("change", () => {
@@ -1348,17 +1362,17 @@
         ].forEach((r) => bx(r[0], r[1], 0, 1.5, r[2], r[3], S.plinth));
         function slats(z0, z1, h, sill, head) {
           for (let z = z0; z + 0.18 <= z1; z += 0.35) {
-            if (z + 0.18 > 16.9 && z < 19.7) {
+            if (false) {
               bx(2.2, 2.3, 0, sill, z, z + 0.18, S.walnut);
               bx(2.2, 2.3, head, h, z, z + 0.18, S.walnut);
             } else bx(2.2, 2.3, 0, h, z, z + 0.18, S.walnut);
           }
         }
-        slats(13.1, 23.4, 9, 5.0, 8.5);
+        slats(13.5, 23.05, 9, 5.0, 8.5);
         CUR = G1;
-        slats(12.6, 23.2, 9, 5.0, 8.5);
+        slats(13.5, 23.05, 9, 5.0, 8.5);
         CUR = G2;
-        slats(12.6, 24.45, 9, 3.5, 8.0);
+        slats(13.5, 23.05, 9, 3.5, 8.0);
         // roof: flat slab with 3 ft parapet and a water tank
         CUR = G3;
         const roofOutline = [
@@ -1366,10 +1380,10 @@
           [13.375, 1.5],
           [13.375, 2.725],
           [25.875, 2.725],
-          [25.875, 24.5],
-          [2.3, 24.5],
-          [2.3, 12.575],
-          [7.625, 12.575],
+          [25.875, 23.475],
+          [2.3, 23.475],
+          [2.3, 13.075],
+          [7.625, 13.075],
         ];
         const rs = new T.Shape();
         roofOutline.forEach((p, i) =>
@@ -1384,11 +1398,11 @@
         wall(7.625, 13.375, 1.5, 1.875, [], 3);
         wall(13.0, 13.375, 1.5, 3.075, [], 3);
         wall(13.375, 25.875, 2.725, 3.075, [], 3);
-        wall(25.5, 25.875, 3.075, 24.5, [], 3);
-        wall(2.3, 25.875, 24.125, 24.5, [], 3);
-        wall(2.3, 2.675, 12.575, 24.125, [], 3);
-        wall(2.3, 8.0, 12.575, 12.95, [], 3);
-        wall(7.625, 8.0, 1.875, 12.575, [], 3);
+        wall(25.5, 25.875, 3.075, 23.475, [], 3);
+        wall(2.3, 25.875, 23.1, 23.475, [], 3);
+        wall(2.3, 2.675, 13.075, 23.1, [], 3);
+        wall(2.3, 8.0, 13.075, 13.45, [], 3);
+        wall(7.625, 8.0, 1.875, 13.075, [], 3);
         // site
         CUR = G4;
         const PL = [
@@ -1698,71 +1712,106 @@
           0,
           9,
           [
-            [25.0, 27.0, 3, 7],
-            [29.6, 31.6, 3, 7],
+            [24.7, 26.7, 3, 7],
+            [29.16, 31.16, 3, 7],
           ],
           "trav",
           "grey",
         );
-        cladE(25.875, 2.725, 13.475, 0, 9, [[6.0, 11.0, 3, 7]], null, "grey");
-        slatsE(15.775, 13.55, 19.5, 0, 9);
-        bx(15.4, 15.775, 0, 9, 19.6, 19.85, M.wall);
-        bx(15.4, 15.775, 0, 9, 22.85, 23.1, M.wall);
-        bx(15.4, 15.775, 7.1, 9, 19.85, 22.85, M.wall);
-        bx(15.45, 15.7, 0, 7.1, 19.85, 19.95, DRF);
-        bx(15.45, 15.7, 0, 7.1, 22.75, 22.85, DRF);
-        bx(15.45, 15.7, 7.0, 7.1, 19.85, 22.85, DRF);
-        bx(15.5, 15.6, 0, 7, 19.95, 22.75, mat(0x8a5a34));
-        bx(15.6, 15.62, 0.3, 6.7, 20.2, 22.5, mat(0x7a4d2b));
-        bx(15.6, 15.66, 3.1, 3.9, 22.3, 22.4, S.steel); // timber front door
-        bx(15.8, 16.9, -0.04, 0.5, 19.9, 22.85, mat(0xb9b3a8)); // entrance step
-        ball(15.9, 6.0, 19.25, 0.17, GLOW, 1);
-        ball(15.9, 6.0, 22.4, 0.17, GLOW, 1);
-        // ---- first floor: stone cladding, glazed balcony door, timber wall, projecting balcony
-        CUR = G1;
-        cladE(25.875, 2.725, 12.95, 0, 9, [[5.6, 9.6, 3.5, 7]], "grey", "grey");
         cladE(
           25.875,
-          23.225,
-          32.933,
+          2.725,
+          13.45,
           0,
           9,
-          [[26.5, 30.5, 3, 7]],
+          [[6.075, 10.075, 3.5, 7]],
+          null,
+          "grey",
+        );
+        bx(15.4, 15.775, 7.7, 9, 19.6, 23.1, M.wall); // wall above the larger main door
+        bx(15.45, 15.7, 0, 7.7, 19.6, 19.7, DRF);
+        bx(15.45, 15.7, 0, 7.7, 23.0, 23.1, DRF);
+        bx(15.45, 15.7, 7.6, 7.7, 19.6, 23.1, DRF);
+        bx(15.5, 15.6, 0, 7.6, 19.7, 23.0, mat(0x8a5a34));
+        bx(15.6, 15.62, 0.3, 7.3, 19.95, 22.75, mat(0x7a4d2b));
+        bx(15.6, 15.66, 3.2, 4.0, 22.55, 22.65, S.steel); // main door, 3'-3" x 7'-7" (other doors are 2'-6" to 3' wide, 7' high)
+        bx(15.8, 17.0, -0.04, 0.5, 19.6, 23.1, mat(0xb9b3a8)); // entrance step
+        ball(15.9, 6.0, 18.9, 0.17, GLOW, 1);
+        // ---- first floor: stone cladding, glazed balcony door, timber wall, projecting balcony
+        CUR = G1;
+        cladE(
+          25.875,
+          2.725,
+          13.45,
+          0,
+          9,
+          [[6.075, 10.075, 3.5, 7]],
+          "grey",
+          "grey",
+        );
+        cladE(
+          25.875,
+          23.1,
+          32.767,
+          0,
+          9,
+          [
+            [24.7, 26.7, 3, 7],
+            [29.16, 31.16, 3, 7],
+          ],
           "trav",
           "grey",
         );
-        slatsE(22.7, 13.1, 16.2, 0, 9);
-        slatsE(22.7, 19.2, 22.75, 0, 9);
-        slatsE(22.7, 16.2, 19.2, 7.1, 9);
-        bx(22.5, 22.52, 0, 6.9, 16.2, 19.2, GL); // glass balcony door
-        box(25.875, 28.9, -0.5, 0, 12.95, 22.85, WS, false);
-        terraceFloor(25.5, 28.9, 12.95, 22.85);
-        bx(28.85, 28.9, 0, 3.5, 12.95, 22.85, GL);
-        bx(25.875, 28.9, 0, 3.5, 12.9, 12.95, GL);
-        bx(25.875, 28.9, 0, 3.5, 22.85, 22.9, GL); // glass balustrade
-        bx(28.8, 28.95, 3.45, 3.55, 12.9, 22.9, S.steel);
-        bx(25.875, 28.95, 3.45, 3.55, 12.9, 12.97, S.steel);
-        bx(25.875, 28.95, 3.45, 3.55, 22.83, 22.9, S.steel);
-        bx(26.4, 28.0, 0.4, 1.4, 13.4, 15.0, S.oak);
-        bx(26.4, 26.8, 1.4, 2.6, 13.4, 15.0, S.oat);
-        bx(26.6, 28.0, 1.4, 1.6, 13.5, 14.9, S.cream); // balcony chair
-        cyl(28.4, 13.7, 0.4, 0, 1.5, S.oak);
-        plant(28.3, 21.9, 0.4, 0.9, 3.4);
-        bx(25.875, 28.4, -0.55, -0.15, 2.725, 12.9, S.char); // dark canopy with timber beams over the living-room windows
+        slatsE(22.7, 13.5, 16.775, 0, 9);
+        slatsE(22.7, 19.775, 23.05, 0, 9);
+        slatsE(22.7, 16.775, 19.775, 7.1, 9);
+        bx(22.5, 22.52, 0, 6.9, 16.775, 19.775, GL); // glass balcony door
+        box(25.875, 28.9, -0.5, 0, 13.45, 23.1, WS, false);
+        terraceFloor(25.5, 28.9, 13.45, 23.1);
+        bx(28.85, 28.9, 0, 3.5, 13.45, 23.1, GL);
+        bx(25.875, 28.9, 0, 3.5, 13.4, 13.45, GL);
+        bx(25.875, 28.9, 0, 3.5, 23.1, 23.15, GL); // glass balustrade
+        bx(28.8, 28.95, 3.45, 3.55, 13.4, 23.15, S.steel);
+        bx(25.875, 28.95, 3.45, 3.55, 13.4, 13.47, S.steel);
+        bx(25.875, 28.95, 3.45, 3.55, 23.08, 23.15, S.steel);
+        bx(26.4, 28.0, 0.4, 1.4, 13.9, 15.5, S.oak);
+        bx(26.4, 26.8, 1.4, 2.6, 13.9, 15.5, S.oat);
+        bx(26.6, 28.0, 1.4, 1.6, 14.0, 15.4, S.cream); // balcony chair
+        cyl(28.4, 14.2, 0.4, 0, 1.5, S.oak);
+        plant(28.3, 22.4, 0.4, 0.9, 3.4);
+        bx(25.875, 28.4, -0.55, -0.15, 2.725, 13.4, S.char); // dark canopy with timber beams over the living-room windows
         for (let k = 0; k < 7; k++)
-          bx(25.9 + k * 0.38, 26.1 + k * 0.38, -0.9, -0.55, 2.725, 12.9, TIM);
+          bx(25.9 + k * 0.38, 26.1 + k * 0.38, -0.9, -0.55, 2.725, 13.4, TIM);
         // ---- second floor: grey and white facade, canopy over the balcony, glazed terrace railing with planters
         CUR = G2;
-        cladE(25.875, 2.725, 12.95, 0, 9, [[5.9, 9.9, 3.5, 7]], "grey", "grey");
-        cladE(25.875, 12.95, 24.5, 0, 9, [[15.5, 19.5, 3, 7]], null, "grey");
-        bx(25.875, 28.9, -0.5, -0.1, 12.95, 22.85, S.char);
-        for (let z = 13.1; z < 22.7; z += 0.55)
+        cladE(
+          25.875,
+          2.725,
+          13.45,
+          0,
+          9,
+          [[6.075, 10.075, 3.5, 7]],
+          "grey",
+          "grey",
+        );
+        cladE(
+          25.875,
+          13.45,
+          23.475,
+          0,
+          9,
+          [[16.275, 20.275, 3, 7]],
+          null,
+          "grey",
+        );
+        bx(25.875, 28.9, -0.5, -0.1, 13.45, 23.1, S.char);
+        for (let z = 13.6; z < 22.9; z += 0.55)
           bx(25.875, 28.9, -0.8, -0.5, z, z + 0.28, TIM);
         for (let z = 13.6; z < 22.6; z += 1.5)
           cyl(27.4, z, 0.12, -0.82, -0.8, GLOW);
-        bx(25.5, 25.6, 0, 3.5, 24.5, 32.558, GL);
-        bx(25.45, 25.65, 3.45, 3.55, 24.5, 32.558, S.steel);
-        bed(23.9, 25.4, 24.8, 32.3, 0.9);
+        bx(25.5, 25.6, 0, 3.5, 23.475, 32.392, GL);
+        bx(25.45, 25.65, 3.45, 3.55, 23.475, 32.392, S.steel);
+        bed(23.9, 25.4, 24.0, 32.0, 0.9);
         // ---- roof: temple shrine, timber tank screen, planted edge, projecting roof canopy
         CUR = G3;
         const TX = 20.5,
@@ -1814,9 +1863,9 @@
         cyl(SX, SZ, 1.5, 4.4, 4.55, S.char, 1.2);
         bed(23.3, 25.4, 3.4, 10.4, 1.1);
         bed(23.3, 25.4, 11.4, 16.6, 1.1);
-        bed(23.3, 25.4, 17.6, 23.9, 1.1); // roof garden along the east parapet
-        bx(25.875, 28.9, -0.5, -0.1, 2.725, 24.5, S.char); // roof canopy, 3 ft overhang, timber soffit
-        for (let z = 2.9; z < 24.3; z += 0.55)
+        bed(23.3, 25.4, 17.6, 22.8, 1.1); // roof garden along the east parapet
+        bx(25.875, 28.9, -0.5, -0.1, 2.725, 23.475, S.char); // roof canopy, 3 ft overhang, timber soffit
+        for (let z = 2.9; z < 23.3; z += 0.55)
           bx(25.875, 28.9, -0.8, -0.5, z, z + 0.28, TIM);
         // ---- site: paved forecourt, ivy-clad low front walls
         CUR = G4;
