@@ -451,7 +451,10 @@
         wall(10.2, 10.575, 8.5, 13.075, [DOOR(10.0, 12.5)]); // D2, 2'-6"
         // living
         wall(13.375, 25.875, 2.725, 3.075);
-        wall(25.5, 25.875, 3.075, 13.075, [[6.075, 10.075, 3.5, 7]]); // living east window, 5 ft
+        wall(25.5, 25.875, 3.075, 13.075, [
+          [5.075, 8.075, 3.5, 7.5],
+          [8.075, 11.075, 3.5, 7.5],
+        ]); // living room window, 6 ft x 4 ft, centred as before   // living east window, 5 ft
         wall(15.4, 25.875, 13.075, 13.45);
         // stair enclosure and kitchen north wall
         wall(2.3, 11.0, 13.075, 13.45, [[3.2, 5.4, 5.0, 8.5]]);
@@ -461,7 +464,7 @@
           DOOR(11.1, 14.0),
         ]); // D3 kitchen door 2'-10"; no direct kitchen-to-parking door
         // parking side wall
-        wall(15.4, 15.775, 13.45, 19.6, [[17.3, 18.8, 3.0, 6.5]]); // small window beside the main door
+        wall(15.4, 15.775, 13.45, 19.6, [[16.3, 18.9, 2.6, 7.0]]); // small window beside the main door
         // kitchen
         wall(8.542, 8.917, 23.475, 32.392, [
           DOOR(24.1, 26.7),
@@ -679,6 +682,15 @@
             i % 2 ? S.walnut2 : S.walnut,
           ),
         ); // floating console, 7.5 ft
+        bx(
+          15.2,
+          22.5,
+          0.8,
+          0.86,
+          3.2,
+          4.0,
+          new T.MeshBasicMaterial({ color: 0xffc27a }),
+        ); // warm light under the console
         bx(17.0, 21.0, 3.0, 5.3, 3.075, 3.2, S.tv); // wall-mounted TV, 4 ft wide
         bx(15.4, 23.4, 0.04, 0.1, 5.0, 10.8, S.jute); // jute rug
         cyl(19.0, 8.275, 1.1, 1.15, 1.3, S.walnut); // chunky round coffee table, 2.2 ft
@@ -729,10 +741,19 @@
         bx(24.8, 25.3, 1.4, 2.7, 6.825, 9.325, S.cream);
         bx(22.9, 24.8, 1.4, 2.1, 6.825, 7.125, S.walnut);
         bx(22.9, 24.8, 1.4, 2.1, 9.025, 9.325, S.walnut);
-        cyl(24.7, 11.9, 0.4, 0, 0.08, S.char);
-        cyl(24.7, 11.9, 0.04, 0, 5.2, S.char);
-        cyl(24.7, 11.9, 0.55, 5.0, 5.9, S.shade, 0.35); // floor lamp
-        plant(24.5, 3.9, 0.45, 1.0, 3.5);
+        cyl(23.5, 3.9, 0.4, 0, 0.08, S.char);
+        cyl(23.5, 3.9, 0.04, 0, 5.2, S.char);
+        cyl(23.5, 3.9, 0.55, 5.0, 5.9, S.shade, 0.35); // floor lamp
+        plant(24.9, 3.9, 0.45, 1.0, 3.5);
+        cyl(24.4, 11.8, 0.7, 1.7, 1.78, S.walnut);
+        cyl(24.4, 11.8, 0.08, 0, 1.7, S.walnut); // round side table with a lamp, beside the lounge chair
+        cyl(24.4, 11.8, 0.18, 1.78, 2.3, S.brass, 0.12);
+        cyl(24.4, 11.8, 0.4, 2.3, 3.0, S.shade, 0.28);
+        [
+          [4.3, 5.05],
+          [11.1, 11.85],
+        ].forEach((c) => bx(25.3, 25.45, 0.15, 8.3, c[0], c[1], mat(0xefe7d8)));
+        bx(25.2, 25.45, 8.3, 8.4, 4.25, 11.9, S.brass); // linen curtains drawn back beside the window
         [
           [16.4, 17.6, S.terra],
           [18.1, 19.9, S.cream],
@@ -744,61 +765,146 @@
         });
 
         // ----- kitchen / dining (interior x 8.917-25.5, z 23.475-32.392) -----
-        bx(12.2, 18.2, 2.35, 2.45, 27.65, 30.65, S.walnut); // dining table 6 ft x 3 ft
-        legs(12.2, 18.2, 27.65, 30.65, 2.35, 0.2, S.walnut, 0.2);
+        bx(11.2, 17.2, 2.35, 2.45, 27.65, 30.65, S.walnut); // dining table 6 ft x 3 ft
+        legs(11.2, 17.2, 27.65, 30.65, 2.35, 0.2, S.walnut, 0.2);
         function chair(cx, zs, backZ) {
           bx(cx - 0.75, cx + 0.75, 1.4, 1.5, zs, zs + 1.5, S.birch);
           bx(cx - 0.6, cx + 0.6, 1.5, 1.58, zs + 0.15, zs + 1.35, S.sage);
           bx(cx - 0.75, cx + 0.75, 1.5, 2.8, backZ, backZ + 0.18, S.birch);
           legs(cx - 0.75, cx + 0.75, zs, zs + 1.5, 1.4, 0.12, S.walnut, 0.04);
         }
-        [13.2, 15.2, 17.2].forEach((x) => {
+        [12.2, 14.2, 16.2].forEach((x) => {
           chair(x, 26.95, 26.95);
           chair(x, 29.85, 31.17);
         }); // 6 chairs
-        cyl(15.2, 29.15, 0.2, 2.45, 2.95, S.cream, 0.12);
-        [14.2, 16.2].forEach((x) => {
+        cyl(14.2, 29.15, 0.2, 2.45, 2.95, S.cream, 0.12);
+        [13.2, 15.2].forEach((x) => {
           cyl(x, 29.15, 0.015, 6.0, 9.0, S.char);
           cyl(x, 29.15, 0.7, 5.3, 6.1, S.shade, 0.2);
         }); // pendants
+        // L-shaped kitchen: the worktop runs along the north wall from the fridge to the corner, then down the east wall
         bx(23.6, 25.5, 0, 0.3, 23.5, 32.392, S.char); // flat-front walnut base cabinets, handleless
         bx(23.5, 25.5, 0.3, 2.8, 23.5, 32.392, S.walnut);
-        bx(23.4, 25.5, 2.8, 2.95, 23.5, 32.392, S.stone); // white stone worktop
-        [26.75, 29.1, 30.7].forEach((z) =>
-          bx(23.47, 23.5, 0.35, 2.75, z - 0.01, z + 0.01, S.char),
+        bx(23.4, 25.5, 2.8, 2.95, 23.5, 32.392, S.stone); // white stone worktop, east wall
+        bx(19.8, 23.5, 0, 0.3, 23.5, 25.4, S.char);
+        bx(19.8, 23.5, 0.3, 2.8, 23.475, 25.4, S.walnut);
+        bx(19.8, 23.5, 2.8, 2.95, 23.475, 25.5, S.stone); // worktop extended along the north wall up to the fridge
+        [21.0, 22.3].forEach((x) =>
+          bx(x - 0.01, x + 0.01, 0.35, 2.75, 25.4, 25.43, S.char),
         );
+        bx(19.8, 23.5, 1.55, 1.58, 25.4, 25.43, S.char);
+        [24.7, 26.7, 29.16, 31.16].forEach((z) =>
+          bx(23.47, 23.5, 0.35, 2.75, z - 0.01, z + 0.01, S.char),
+        ); // east wall units: sink | cooking | prep | corner cupboard
         bx(23.47, 23.5, 1.55, 1.58, 23.5, 32.392, S.char);
-        bx(23.95, 25.1, 2.95, 3.0, 24.6, 26.8, S.steel); // sink under the north window
-        cyl(25.25, 25.7, 0.05, 2.95, 3.5, S.steel);
-        bx(24.7, 25.3, 3.45, 3.5, 25.67, 25.73, S.steel);
-        bx(23.8, 25.2, 2.95, 3.0, 27.18, 28.68, S.char); // built-in cooktop
+        bx(23.8, 25.2, 2.95, 3.0, 27.18, 28.68, S.char); // built-in cooktop, as before
         [
           [24.15, 27.55],
           [24.15, 28.3],
           [24.85, 27.55],
           [24.85, 28.3],
         ].forEach((p) => cyl(p[0], p[1], 0.22, 3.0, 3.03, S.steel));
-        bx(24.3, 25.5, 4.6, 5.0, 27.0, 28.86, S.steel); // hood and wall cabinet, only on the wall between the windows
+        bx(24.3, 25.5, 4.6, 5.0, 27.0, 28.86, S.steel); // hood and wall cabinet on the wall between the windows, as before
         bx(24.6, 25.5, 5.0, 7.5, 26.83, 29.03, S.walnut);
         bx(24.58, 24.6, 5.0, 7.5, 27.92, 27.94, S.char);
-        bx(21.2, 23.5, 0, 5.8, 29.9, 32.392, S.walnut); // walnut-faced fridge, 2.3 x 2.5 x 5.8 ft
-        bx(21.15, 21.2, 3.8, 3.84, 29.9, 32.392, S.char);
-        bx(21.15, 21.2, 2.4, 3.4, 30.3, 30.34, S.char);
-        bx(21.15, 21.2, 4.2, 5.0, 30.3, 30.34, S.char);
-        [5.3, 6.2].forEach((y) =>
-          bx(15.2, 22.4, y, y + 0.1, 23.475, 24.3, S.walnut),
-        ); // open shelves on the north wall
+        bx(24.0, 25.0, 2.95, 3.0, 29.5, 30.8, S.oak); // chopping board on the prep counter
+        bx(24.0, 25.2, 2.95, 3.0, 31.5, 32.3, S.steel);
+        for (let k = 0; k < 5; k++)
+          bx(
+            24.1 + k * 0.25,
+            24.15 + k * 0.25,
+            3.0,
+            3.7,
+            31.55,
+            32.25,
+            S.steel,
+          ); // dish rack
+        bx(17.3, 19.6, 0, 5.8, 23.475, 25.975, S.steel); // fridge, 2.3 x 2.5 x 5.8 ft, in a niche beside the sliding door
+        bx(17.3, 19.6, 3.8, 3.84, 25.975, 26.0, S.char);
+        bx(17.45, 17.55, 2.4, 3.4, 25.975, 26.02, S.char);
+        bx(17.45, 17.55, 4.2, 5.0, 25.975, 26.02, S.char);
+        bx(17.1, 17.3, 0, 7.8, 23.475, 25.975, S.walnut);
+        bx(19.6, 19.8, 0, 7.8, 23.475, 25.975, S.walnut); // niche side panels
+        bx(17.1, 19.8, 5.95, 7.8, 23.475, 24.675, S.walnut);
+        bx(18.4, 18.43, 5.95, 7.8, 24.675, 24.7, S.char); // cupboard above the fridge
+        bx(20.3, 23.5, 0, 0.3, 30.4, 32.392, S.char);
+        bx(20.2, 23.5, 0.3, 2.8, 30.392, 32.392, S.walnut);
+        bx(20.1, 23.5, 2.8, 2.95, 30.392, 32.392, S.stone); // pantry cupboard removed: the worktop with the sink now continues along the south wall
+        bx(21.84, 21.86, 0.35, 2.75, 30.37, 30.392, S.char);
+        bx(20.2, 23.5, 1.55, 1.58, 30.37, 30.392, S.char);
+        bx(20.17, 20.2, 1.55, 1.58, 30.392, 32.392, S.char);
+        bx(20.8, 22.6, 2.95, 3.0, 30.85, 31.95, S.steel);
+        bx(20.9, 22.5, 3.0, 3.02, 30.95, 31.85, S.char); // wash basin on the south worktop
+        for (let k = 0; k < 5; k++)
+          bx(
+            22.7 + k * 0.14,
+            22.74 + k * 0.14,
+            2.95,
+            3.02,
+            30.9,
+            31.9,
+            S.steel,
+          ); // drainer grooves
+        cyl(21.7, 32.2, 0.05, 2.95, 3.55, S.steel);
+        bx(21.67, 21.73, 3.48, 3.54, 31.7, 32.2, S.steel); // tap
+        bx(20.1, 23.5, 2.95, 3.6, 32.33, 32.392, S.stone); // stone upstand behind the basin
+        const UCL = new T.MeshBasicMaterial({ color: 0xffd9a0 });
+        function upperRun(x0, x1, z0, z1, y0, y1, face) {
+          // wall cupboards: flat walnut fronts, handleless, about one door per 1.1 ft
+          bx(x0, x1, y0, y1, z0, z1, S.walnut);
+          const n = Math.max(1, Math.round((x1 - x0) / 1.1));
+          for (let k = 1; k < n; k++) {
+            const x = x0 + ((x1 - x0) * k) / n;
+            if (face === "S")
+              bx(
+                x - 0.01,
+                x + 0.01,
+                y0 + 0.05,
+                y1 - 0.05,
+                z1,
+                z1 + 0.03,
+                S.char,
+              );
+            else
+              bx(
+                x - 0.01,
+                x + 0.01,
+                y0 + 0.05,
+                y1 - 0.05,
+                z0 - 0.03,
+                z0,
+                S.char,
+              );
+          }
+        }
+        upperRun(19.8, 25.5, 23.475, 24.475, 4.8, 7.8, "S"); // overhead cupboards on the north wall, over the north worktop and round the corner
+        upperRun(20.1, 25.5, 31.392, 32.392, 4.8, 7.8, "N"); // overhead cupboards on the south wall, over the basin and the dish rack
+        bx(19.9, 25.4, 4.74, 4.8, 23.95, 24.4, UCL);
+        bx(20.2, 25.4, 4.74, 4.8, 31.55, 32.2, UCL); // light under the cupboards
         [
-          [15.8, S.cream],
-          [16.5, S.sage],
-          [17.2, S.terra],
-          [18.0, S.char],
-        ].forEach((j) => cyl(j[0], 23.9, 0.18, 5.4, 5.85, j[1]));
-        [19.0, 19.7].forEach((x) => cyl(x, 23.9, 0.3, 5.4, 5.6, S.cream, 0.22));
-        [20.6, 21.5].forEach((x) => {
-          cyl(x, 23.9, 0.2, 6.3, 6.7, S.pot, 0.16);
-          ball(x, 6.95, 23.9, 0.3, S.leaf2, 1.1);
-        });
+          [20.5, S.cream],
+          [21.1, S.sage],
+          [21.7, S.terra],
+        ].forEach((j) => cyl(j[0], 24.7, 0.2, 2.95, 3.45, j[1])); // canisters
+        cyl(22.8, 24.7, 0.22, 2.95, 3.2, S.pot, 0.18);
+        ball(22.8, 3.5, 24.7, 0.3, S.leaf2, 1.1); // herb pot
+        // sliding door between the lobby and the kitchen: glazed timber leaf on a ceiling track, shown half open; it parks beside the fridge niche
+        bx(11.0, 17.1, 7.35, 7.5, 23.48, 23.7, S.char);
+        bx(12.6, 15.6, 0.1, 0.3, 23.5, 23.62, DRF);
+        bx(12.6, 15.6, 7.05, 7.25, 23.5, 23.62, DRF);
+        bx(12.6, 12.8, 0.1, 7.25, 23.5, 23.62, DRF);
+        bx(15.4, 15.6, 0.1, 7.25, 23.5, 23.62, DRF);
+        bx(12.6, 15.6, 3.0, 3.15, 23.5, 23.62, DRF);
+        bx(12.8, 15.4, 3.15, 7.05, 23.55, 23.57, GL);
+        bx(12.8, 15.4, 0.3, 3.0, 23.52, 23.6, mat(0xa86f42));
+        bx(12.85, 12.95, 3.0, 4.2, 23.62, 23.66, S.steel);
+        bx(11.0, 18.0, 0.04, 0.1, 26.5, 31.8, S.oat); // rug under the dining table
+        bx(19.9, 23.2, 0.04, 0.1, 26.0, 29.4, mat(0xc7bba5)); // runner in front of the fridge and worktop
+        legs(8.917, 10.0, 27.9, 31.1, 1.4, 0.12, S.walnut, 0.05);
+        bx(8.917, 10.0, 1.4, 1.6, 27.9, 31.1, S.walnut);
+        bx(9.0, 9.95, 1.6, 1.8, 28.0, 31.0, S.sage); // window bench under the west window
+        bx(8.95, 9.5, 1.8, 2.5, 29.4, 30.2, S.cream);
+        bx(8.95, 9.5, 1.8, 2.4, 28.3, 29.0, S.terra); // cushions
 
         // ----- bathroom (interior x 8.0-13.0, z 1.875-8.125) -----
         const tz = speckle(
@@ -862,9 +968,10 @@
         bx(9.4, 11.0, 0.04, 0.08, 4.3, 5.1, S.jute); // jute bath mat
 
         // ----- lobby -----
-        legs(14.1, 15.4, 14.3, 17.3, 1.4, 0.15, S.walnut, 0.1); // shoe bench, 1.3 x 3 ft
-        bx(14.1, 15.4, 1.4, 1.6, 14.3, 17.3, S.walnut);
-        bx(14.2, 15.3, 1.6, 1.8, 14.4, 17.2, S.sage);
+        legs(14.1, 15.4, 15.7, 19.0, 1.4, 0.15, S.walnut, 0.1); // shoe bench under the small window beside the front door
+        bx(14.1, 15.4, 1.4, 1.6, 15.7, 19.0, S.walnut);
+        bx(14.2, 15.3, 1.6, 1.8, 15.8, 18.9, S.sage);
+        plant(14.6, 14.3, 0.35, 0.8, 2.8);
 
         // car
         box(16.75, 28.25, 0.6, 2.4, 15.25, 20.75, M.body, true);
@@ -921,7 +1028,7 @@
         }
         label("C. TOILET", "6'-3\" x 5'-0\"", 10.6, 6.6, 3.4, 1.2);
         label("LIVING", "12'-0\" x 10'-0\"", 19.0, 5.6, 3.4, 1.0, 0.12);
-        label("KIT / DIN", "16'-7\" x 8'-11\"", 18.0, 25.2, 5.6, 1.7);
+        label("KIT / DIN", "16'-7\" x 8'-11\"", 14.8, 25.4, 4.4, 1.4);
         label("LOBBY", "(unlabeled)", 12.2, 19.8, 3.0, 1.2);
         label("PARKING", "(open to the east)", 23.5, 14.5, 6.5, 1.5, 0.08);
         label("STAIR", "16 risers", 4.18, 18.3, 2.6, 1.1, 4.8);
@@ -1146,7 +1253,10 @@
         wall(16.0, 16.375, 1.875, 7.658);
         wall(7.625, 16.375, 7.283, 7.658, [DOOR(13.75, 15.95)]); // bath 1 door
         wall(16.0, 25.875, 2.725, 3.075);
-        wall(25.5, 25.875, 3.075, 13.45, [[6.075, 10.075, 3.5, 7]]); // bedroom 1 east window, same as the floors above and below
+        wall(25.5, 25.875, 3.075, 13.45, [
+          [5.075, 8.075, 3.5, 7.5],
+          [8.075, 11.075, 3.5, 7.5],
+        ]); // bedroom 1 east window, same as the floors above and below
         wall(2.3, 25.875, 13.075, 13.45, [
           [3.2, 5.4, 5.0, 8.5],
           DOOR(14.7, 17.4),
@@ -1160,8 +1270,8 @@
         wall(14.2, 14.58, 23.475, 32.392);
         wall(8.542, 14.2, 26.15, 26.525, [DOOR(11.3, 13.2)]); // bath 2 door
         wall(25.5, 25.875, 23.475, 32.392, [
-          [24.7, 26.7, 3, 7],
-          [29.16, 31.16, 3, 7],
+          [24.2, 27.2, 3, 7.5],
+          [28.66, 31.66, 3, 7.5],
         ]); // bedroom 2 east windows, same as the kitchen below
         wall(8.542, 25.875, 32.392, 32.767);
         stairUp();
@@ -1265,13 +1375,19 @@
         wall(13.0, 13.375, 1.875, 9.375);
         wall(7.625, 13.375, 9.0, 9.375, [DOOR(10.6, 12.8)]); // toilet door
         wall(13.375, 25.875, 2.725, 3.075);
-        wall(25.5, 25.875, 3.075, 13.45, [[6.075, 10.075, 3.5, 7]]); // NE bedroom east window, same as the floors below
+        wall(25.5, 25.875, 3.075, 13.45, [
+          [5.075, 8.075, 3.5, 7.5],
+          [8.075, 11.075, 3.5, 7.5],
+        ]); // NE bedroom east window, same as the floors below
         wall(2.3, 10.8, 13.075, 13.45, [[3.2, 5.4, 3.5, 8.0]]);
         wall(13.9, 25.875, 13.075, 13.45); // wall A, corridor open between
         wall(13.525, 13.9, 9.375, 13.075, [DOOR(10.1, 12.7)]); // NE bedroom door
         wall(2.3, 2.675, 13.45, 23.1);
         wall(14.2, 14.58, 13.45, 23.1, [DOOR(13.75, 16.3)]); // lower bedroom door
-        wall(25.5, 25.875, 13.45, 23.1, [[16.275, 20.275, 3, 7]]); // lower bedroom east window, centred on the middle bay
+        wall(25.5, 25.875, 13.45, 23.1, [
+          [15.5, 18.275, 3, 7.5],
+          [18.275, 21.05, 3, 7.5],
+        ]); // lower bedroom east window, centred on the middle bay
         wall(2.3, 25.875, 23.1, 23.475, [
           [3.2, 5.4, 3.5, 8.0],
           DOOR(11.1, 14.0),
@@ -1724,7 +1840,10 @@
           13.45,
           0,
           9,
-          [[6.075, 10.075, 3.5, 7]],
+          [
+            [5.075, 8.075, 3.5, 7.5],
+            [8.075, 11.075, 3.5, 7.5],
+          ],
           null,
           "grey",
         );
@@ -1745,7 +1864,10 @@
           13.45,
           0,
           9,
-          [[6.075, 10.075, 3.5, 7]],
+          [
+            [5.075, 8.075, 3.5, 7.5],
+            [8.075, 11.075, 3.5, 7.5],
+          ],
           "grey",
           "grey",
         );
@@ -1756,8 +1878,8 @@
           0,
           9,
           [
-            [24.7, 26.7, 3, 7],
-            [29.16, 31.16, 3, 7],
+            [24.2, 27.2, 3, 7.5],
+            [28.66, 31.66, 3, 7.5],
           ],
           "trav",
           "grey",
@@ -1790,7 +1912,10 @@
           13.45,
           0,
           9,
-          [[6.075, 10.075, 3.5, 7]],
+          [
+            [5.075, 8.075, 3.5, 7.5],
+            [8.075, 11.075, 3.5, 7.5],
+          ],
           "grey",
           "grey",
         );
@@ -1800,7 +1925,10 @@
           23.475,
           0,
           9,
-          [[16.275, 20.275, 3, 7]],
+          [
+            [15.5, 18.275, 3, 7.5],
+            [18.275, 21.05, 3, 7.5],
+          ],
           null,
           "grey",
         );
