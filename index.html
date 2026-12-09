@@ -470,7 +470,7 @@
           DOOR(24.1, 26.7),
           [27.5, 31.5, 3, 7],
         ]); // dining back door moved north, 4 ft window centered on the table        // window on west wall
-        wall(8.542, 25.875, 32.392, 32.767, [[12.2, 16.2, 3.0, 7.0]]); // dining room south window, centred on the table; chair backs stay below the sill
+        wall(8.542, 25.875, 32.392, 32.767);
         wall(25.5, 25.875, 23.475, 32.392, [
           [24.7, 26.7, 3, 7],
           [29.16, 31.16, 3, 7],
@@ -741,19 +741,76 @@
         bx(24.8, 25.3, 1.4, 2.7, 6.825, 9.325, S.cream);
         bx(22.9, 24.8, 1.4, 2.1, 6.825, 7.125, S.walnut);
         bx(22.9, 24.8, 1.4, 2.1, 9.025, 9.325, S.walnut);
-        cyl(23.5, 3.9, 0.4, 0, 0.08, S.char);
-        cyl(23.5, 3.9, 0.04, 0, 5.2, S.char);
-        cyl(23.5, 3.9, 0.55, 5.0, 5.9, S.shade, 0.35); // floor lamp
-        plant(24.9, 3.9, 0.45, 1.0, 3.5);
+        // cabinet-style home temple (mandir) in the north-east corner of the living room: walnut base cabinet, open shrine with lattice side and arched front, brass idols and lamp, small pagoda roof
+        (function () {
+          const x0 = 23.3,
+            x1 = 25.5,
+            z0 = 3.075,
+            z1 = 4.775,
+            cm = (x0 + x1) / 2,
+            zm = (z0 + z1) / 2;
+          const flame = new T.MeshBasicMaterial({ color: 0xffb347 }),
+            marigold = mat(0xf0a020),
+            roofM = mat(0x8a5a34),
+            copper = mat(0xb4673a);
+          bx(x0, x1, 0, 2.6, z0, z1, S.walnut); // base cabinet, 2 ft 2 in wide, 1 ft 8 in deep
+          bx(cm - 0.01, cm + 0.01, 0.2, 2.5, z1, z1 + 0.03, S.char);
+          bx(cm - 0.2, cm - 0.16, 1.2, 1.7, z1, z1 + 0.05, S.brass);
+          bx(cm + 0.16, cm + 0.2, 1.2, 1.7, z1, z1 + 0.05, S.brass);
+          bx(x0 - 0.05, x1, 2.6, 2.7, z0, z1 + 0.1, S.oak); // worktop for the idols
+          bx(x0, x1, 2.7, 6.0, z0, z0 + 0.1, S.dkwood);
+          bx(x0, x0 + 0.1, 2.7, 6.0, z0, z1, S.walnut2); // back and west side panel
+          [3.4, 4.1, 4.8, 5.5].forEach((y) =>
+            bx(x0, x0 + 0.1, y, y + 0.05, z0, z1, S.walnut),
+          ); // lattice (jali) on the west side
+          for (let z = z0 + 0.1; z < z1 - 0.05; z += 0.17)
+            bx(x0, x0 + 0.08, 2.8, 5.9, z, z + 0.04, S.walnut);
+          bx(x0, x1, 5.7, 6.0, z1 - 0.12, z1, S.walnut); // lintel
+          const arch = new T.Mesh(
+            new T.TorusGeometry(0.95, 0.06, 8, 28, Math.PI),
+            S.brass,
+          );
+          arch.position.set(cm, 4.85, z1 - 0.06);
+          CUR.add(arch); // carved arch over the shrine
+          bx(x0 + 0.1, x1, 4.15, 4.2, z0 + 0.1, z1 - 0.12, S.oak); // upper shelf
+          bx(cm - 0.5, cm + 0.5, 4.45, 5.5, z0 + 0.12, z0 + 0.16, S.terra);
+          bx(cm - 0.42, cm + 0.42, 4.53, 5.42, z0 + 0.16, z0 + 0.18, S.cream); // framed picture of the deity
+          [
+            [cm - 0.6, 0.12],
+            [cm, 0.17],
+            [cm + 0.6, 0.12],
+          ].forEach((d) => {
+            cyl(d[0], zm, d[1] + 0.04, 2.7, 2.78, S.brass);
+            cyl(d[0], zm, d[1], 2.78, 2.78 + d[1] * 3.2, S.brass, d[1] * 0.3);
+            ball(d[0], 2.78 + d[1] * 3.5, zm, d[1] * 0.55, S.brass, 1);
+          }); // brass idols
+          cyl(x0 + 0.35, z1 - 0.25, 0.12, 2.7, 2.8, S.brass, 0.07);
+          ball(x0 + 0.35, 2.9, z1 - 0.25, 0.05, flame, 1.6); // brass diya with a flame
+          cyl(x1 - 0.4, z1 - 0.25, 0.12, 2.7, 2.8, S.brass, 0.07);
+          ball(x1 - 0.4, 2.9, z1 - 0.25, 0.05, flame, 1.6);
+          cyl(cm + 0.65, z1 - 0.15, 0.1, 5.15, 5.4, S.brass, 0.04);
+          bx(cm + 0.64, cm + 0.66, 5.4, 5.7, z1 - 0.16, z1 - 0.14, S.brass); // hanging bell
+          for (let x = x0 + 0.25; x < x1 - 0.15; x += 0.2)
+            ball(x, 5.66, z1 - 0.04, 0.07, marigold, 1); // marigold garland
+          bx(x0 + 0.12, x1 - 0.1, 5.62, 5.66, z0 + 0.1, z1 - 0.15, flame); // warm light inside the shrine
+          bx(x0 - 0.2, x1, 6.0, 6.1, z0, z1 + 0.2, S.walnut); // eave
+          const roof = new T.Mesh(new T.ConeGeometry(1.45, 0.95, 4), roofM);
+          roof.rotation.y = Math.PI / 4;
+          roof.scale.set(1.15, 1, 1.05);
+          roof.position.set(cm - 0.1, 6.58, zm + 0.1);
+          roof.castShadow = true;
+          CUR.add(roof);
+          cyl(cm - 0.1, zm + 0.1, 0.04, 7.0, 7.25, copper);
+          ball(cm - 0.1, 7.32, zm + 0.1, 0.09, copper, 1.4); // finial
+        })();
         cyl(24.4, 11.8, 0.7, 1.7, 1.78, S.walnut);
         cyl(24.4, 11.8, 0.08, 0, 1.7, S.walnut); // round side table with a lamp, beside the lounge chair
         cyl(24.4, 11.8, 0.18, 1.78, 2.3, S.brass, 0.12);
         cyl(24.4, 11.8, 0.4, 2.3, 3.0, S.shade, 0.28);
-        [
-          [4.3, 5.05],
-          [11.1, 11.85],
-        ].forEach((c) => bx(25.3, 25.45, 0.15, 8.3, c[0], c[1], mat(0xefe7d8)));
-        bx(25.2, 25.45, 8.3, 8.4, 4.25, 11.9, S.brass); // linen curtains drawn back beside the window
+        [[11.1, 11.85]].forEach((c) =>
+          bx(25.3, 25.45, 0.15, 8.3, c[0], c[1], mat(0xefe7d8)),
+        );
+        bx(25.2, 25.45, 8.3, 8.4, 5.0, 11.9, S.brass); // linen curtains drawn back beside the window
         [
           [16.4, 17.6, S.terra],
           [18.1, 19.9, S.cream],
@@ -1295,7 +1352,7 @@
         wall(14.2, 14.58, 23.475, 32.392, [DOOR(23.75, 26.1)]); // bedroom 2 door moved to the corridor side (outside the room's hall wall)
         wall(8.542, 14.2, 26.15, 26.525, [DOOR(11.3, 13.2)]); // bath 2 door
         wall(25.5, 25.875, 23.475, 32.392, [[24.93, 30.93, 3, 7.5, true]]); // bedroom 2 east window: one single window, not split    // bedroom 2 east windows, same as the kitchen below
-        wall(8.542, 25.875, 32.392, 32.767, [[19.0, 23.2, 3.5, 7.5, true]]); // bedroom 2 south window, above the bed head (headboard is 3 ft 3 in, sill 3 ft 6 in)
+        wall(8.542, 25.875, 32.392, 32.767);
         stairUp();
         bx(10.95, 11.05, 3.2, 3.3, 16.9, 19.65, S.walnut);
         [16.9, 18.3, 19.65].forEach((z) =>
@@ -1539,12 +1596,12 @@
         inGroup(18.5, 23.1, Math.PI, () => bedUnit([-3.1, 3.1]));
         plant(24.8, 22.4, 0.4, 0.9, 3.2);
         // terrace: bistro set and planters
-        cyl(16.0, 28.5, 0.9, 2.3, 2.4, S.oak);
-        cyl(16.0, 28.5, 0.08, 0, 2.3, S.char);
-        cyl(16.0, 28.5, 0.5, 0, 0.06, S.char);
+        cyl(18.0, 26.6, 0.9, 2.3, 2.4, S.oak);
+        cyl(18.0, 26.6, 0.08, 0, 2.3, S.char);
+        cyl(18.0, 26.6, 0.5, 0, 0.06, S.char);
         [
-          [14.6, 28.5],
-          [17.4, 28.5],
+          [16.6, 26.6],
+          [19.4, 26.6],
         ].forEach((c) => {
           bx(c[0] - 0.7, c[0] + 0.7, 1.4, 1.5, c[1] - 0.7, c[1] + 0.7, S.birch);
           legs(
@@ -1558,20 +1615,18 @@
             0.04,
           );
         });
-        [
-          [9.7, 24.4],
-          [9.7, 31.6],
-          [16.0, 31.6],
-        ].forEach((p) => plant(p[0], p[1], 0.4, 0.8, 2.6));
-        // outdoor spiral staircase from the second-floor terrace up to the roof terrace: steel column, oak treads, oak handrail
+        [[9.7, 24.4]].forEach((p) => plant(p[0], p[1], 0.4, 0.8, 2.6));
+        // outdoor spiral staircase from the second-floor terrace up to the roof terrace, at the back on the west side: steel column, wedge-shaped oak treads, steel balusters, oak handrail, and a short bridge onto the roof
         (function () {
-          const cx = 23.2,
-            cz = 26.6,
+          const cx = 11.3,
+            cz = 29.5,
             rise = 9.5 / 16,
             step = Math.PI / 6,
             rIn = 0.25,
             rOut = 2.2,
-            top = [];
+            phi1 = (-40 * Math.PI) / 180,
+            zEnd = 27.4;
+          const V = (x, y, z) => new T.Vector3(x, y, z);
           const tube = (a, b, r, m) => {
             const d = new T.Vector3().subVectors(b, a),
               L = d.length();
@@ -1584,43 +1639,60 @@
             me.castShadow = true;
             CUR.add(me);
           };
-          cyl(cx, cz, 0.5, 0, 0.05, S.char);
-          cyl(cx, cz, 0.2, 0, 12.5, S.char);
+          cyl(cx, cz, 2.45, 0, 0.06, S.stone);
+          cyl(cx, cz, 0.5, 0.06, 0.12, S.char);
+          cyl(cx, cz, 0.2, 0.06, 12.5, S.char); // stone pad, base plate, steel column
+          const half = (17 * Math.PI) / 180,
+            sh = new T.Shape();
+          sh.absarc(0, 0, rOut, -half, half, false);
+          sh.absarc(0, 0, rIn, half, -half, true);
+          sh.closePath();
+          const geo = new T.ExtrudeGeometry(sh, {
+            depth: 0.15,
+            bevelEnabled: false,
+          });
+          geo.rotateX(Math.PI / 2); // wedge tread, top face at y = 0
+          const rail = [];
           for (let k = 1; k <= 15; k++) {
-            // 15 treads, 30 degrees apart, 16 risers of 7 1/8 in
-            const phi = -Math.PI + (k - 1) * step,
-              rm = (rIn + rOut) / 2;
-            const t = new T.Mesh(
-              new T.BoxGeometry(rOut - rIn, 0.15, 1.0),
-              S.oak,
-            );
-            t.position.set(
-              cx + rm * Math.cos(phi),
-              k * rise - 0.075,
-              cz + rm * Math.sin(phi),
-            );
+            // 15 treads, 30 degrees apart, 16 risers of 7 1/8 in, climbing counter-clockwise from the east
+            const phi = phi1 - (k - 1) * step,
+              y = k * rise;
+            const t = new T.Mesh(geo, S.oak);
+            t.position.set(cx, y, cz);
             t.rotation.y = -phi;
             t.castShadow = t.receiveShadow = true;
             CUR.add(t);
-          }
-          for (let k = 1; k <= 16; k++) {
-            // balusters and handrail; the 16th point is the roof landing
-            const phi = -Math.PI + (k - 1) * step,
-              y = Math.min(k * rise, 9.5);
-            const a = new T.Vector3(
-                cx + 2.1 * Math.cos(phi),
-                y,
-                cz + 2.1 * Math.sin(phi),
-              ),
-              b = a.clone();
-            b.y += 3.0;
-            top.push(b);
+            const l = new T.Mesh(new T.BoxGeometry(0.5, 0.04, 0.1), UCL);
+            l.position.set(
+              cx + 1.95 * Math.cos(phi),
+              y - 0.19,
+              cz + 1.95 * Math.sin(phi),
+            );
+            l.rotation.y = -phi;
+            CUR.add(l); // warm light under each tread
+            const a = V(cx + 2.1 * Math.cos(phi), y, cz + 2.1 * Math.sin(phi)),
+              b = V(a.x, y + 3.0, a.z);
             tube(a, b, 0.025, S.char);
+            rail.push(b);
           }
-          for (let i = 1; i < top.length; i++)
-            tube(top[i - 1], top[i], 0.045, S.oak);
-          bx(cx - 0.9, cx + 0.9, 9.35, 9.5, 23.475, cz, M.sill); // landing slab that joins the roof through a gap in the parapet
-          plant(cx + 1.4, cz + 2.9, 0.35, 0.7, 2.4);
+          for (let i = 1; i < rail.length; i++)
+            tube(rail[i - 1], rail[i], 0.045, S.oak);
+          bx(9.0, 11.0, 9.35, 9.5, 23.475, zEnd, S.oak); // bridge deck that meets the roof through the parapet opening
+          bx(10.98, 11.02, 9.5, 12.5, 23.6, zEnd, GL);
+          tube(V(11.0, 12.5, zEnd), V(11.0, 12.5, 23.6), 0.045, S.oak);
+          tube(rail[rail.length - 1], V(11.0, 12.5, zEnd), 0.045, S.oak);
+          [24.2, 26.7].forEach((z) =>
+            tube(V(11.0, 9.5, z), V(11.0, 12.5, z), 0.03, S.char),
+          );
+          bx(8.98, 9.02, 9.5, 12.5, 23.6, zEnd, GL);
+          tube(V(9.0, 12.5, zEnd), V(9.0, 12.5, 23.6), 0.045, S.oak);
+          [24.2, 26.7].forEach((z) =>
+            tube(V(9.0, 9.5, z), V(9.0, 12.5, z), 0.03, S.char),
+          ); // west side of the bridge now has its own glass guard
+          bx(9.0, 10.2, 9.5, 12.5, zEnd - 0.02, zEnd + 0.02, GL);
+          tube(V(9.0, 12.5, zEnd), V(10.2, 12.5, zEnd), 0.045, S.oak);
+          cyl(10.9, 25.2, 0.06, 0, 9.35, S.char); // post under the bridge, clear of the terrace door
+          plant(14.2, 31.5, 0.35, 0.7, 2.4);
         })();
         label("C. TOILET", "7'-0\" x 5'-0\"", 11.0, 5.2, 3.4, 1.1);
         label("BED ROOM", "12'-1\" x 10'-0\"", 19.5, 11.9, 3.6, 1.0);
@@ -1690,7 +1762,7 @@
         wall(13.0, 13.375, 1.5, 3.075, [], 3);
         wall(13.375, 25.875, 2.725, 3.075, [], 3);
         wall(25.5, 25.875, 3.075, 23.475, [], 3);
-        wall(2.3, 25.875, 23.1, 23.475, [[22.3, 24.1, 0, 3]], 3);
+        wall(2.3, 25.875, 23.1, 23.475, [[8.92, 11.05, 0, 3]], 3);
         wall(2.3, 2.675, 13.075, 23.1, [], 3);
         wall(2.3, 8.0, 13.075, 13.45, [], 3);
         wall(7.625, 8.0, 1.875, 13.075, [], 3);
@@ -1716,7 +1788,7 @@
           bx(x - 0.6, x + 0.6, h, h + 0.15, z - 0.6, z + 0.6, CAP);
           ball(x, h + 0.55, z, 0.28, S.shade, 1);
         }
-        const GATES = { 1: [[13.5, 21.5]], 3: [[9.0, 12.0]] }; // vehicle gate on the east edge (z range), pedestrian gate on the west edge
+        const GATES = { 1: [[13.5, 21.5]] }; // vehicle gate on the east edge (z range), pedestrian gate on the west edge
         PL.forEach((A, i) => {
           const B = PL[(i + 1) % 4],
             dx = B[0] - A[0],
@@ -1772,20 +1844,6 @@
           });
           const q = P(0);
           pillar(q[0] + nx * 0.1, q[1] + nz * 0.1, 6.0);
-          if (i === 3) {
-            const c = cuts[0],
-              h = P(Math.max(c[0], c[1]));
-            run(
-              h[0],
-              h[1],
-              h[0] - nx * 3.0,
-              h[1] - nz * 3.0,
-              4.6,
-              0.1,
-              S.walnut,
-              0.3,
-            );
-          } // pedestrian gate, open
           if (i === 1) {
             const c = cuts[0],
               a = P(Math.max(c[0], c[1])),
@@ -2103,37 +2161,204 @@
           cyl(24.3, z, 0.12, -0.52, -0.5, GLOW); // downlights in the soffit of the covered balcony
         bx(25.5, 25.6, 0, 3.5, 23.475, 32.392, GL);
         bx(25.45, 25.65, 3.45, 3.55, 23.475, 32.392, S.steel);
-        bed(23.9, 25.4, 29.6, 32.0, 0.9);
+        bed(23.9, 25.4, 24.0, 32.0, 0.9);
         // ---- roof: temple shrine, timber tank screen, planted edge, projecting roof canopy
         CUR = G3;
-        const SX = 20.5,
-          SZ = 19.5; // water tank behind a timber slat screen
-        [
-          [-2.1, -2.1],
-          [2.1, -2.1],
-          [-2.1, 2.1],
-          [2.1, 2.1],
-        ].forEach((p) =>
-          bx(
-            SX + p[0] - 0.14,
-            SX + p[0] + 0.14,
-            0,
-            8,
-            SZ + p[1] - 0.14,
-            SZ + p[1] + 0.14,
-            TIM,
-          ),
-        );
-        for (let k = 0; k < 11; k++) {
-          const o = -1.8 + k * 0.36;
-          bx(SX - 2.1 - 0.08, SX - 2.1 + 0.08, 0, 8, SZ + o, SZ + o + 0.2, TIM);
-          bx(SX + 2.1 - 0.08, SX + 2.1 + 0.08, 0, 8, SZ + o, SZ + o + 0.2, TIM);
-          bx(SX + o, SX + o + 0.2, 0, 8, SZ - 2.1 - 0.08, SZ - 2.1 + 0.08, TIM);
-          bx(SX + o, SX + o + 0.2, 0, 8, SZ + 2.1 - 0.08, SZ + 2.1 + 0.08, TIM);
-        }
-        bx(SX - 2.3, SX + 2.3, 8, 8.25, SZ - 2.3, SZ + 2.3, S.char);
-        cyl(SX, SZ, 1.5, 0.2, 4.4, S.char);
-        cyl(SX, SZ, 1.5, 4.4, 4.55, S.char, 1.2);
+        // roof terrace equipment, uncovered: a stainless steel water tank of the kind sold in Kathmandu, and an evacuated-tube solar water heater facing south
+        (function () {
+          const V = (x, y, z) => new T.Vector3(x, y, z);
+          const tube = (a, b, r, m) => {
+            const d = new T.Vector3().subVectors(b, a),
+              L = d.length();
+            const me = new T.Mesh(new T.CylinderGeometry(r, r, L, 8), m);
+            me.position.copy(a).addScaledVector(d, 0.5);
+            me.quaternion.setFromUnitVectors(
+              new T.Vector3(0, 1, 0),
+              d.clone().normalize(),
+            );
+            me.castShadow = true;
+            CUR.add(me);
+          };
+          const steel = new T.MeshPhongMaterial({
+            color: 0xcdd2d6,
+            specular: 0xffffff,
+            shininess: 70,
+          });
+          const galv = mat(0xb4babf),
+            pipe = mat(0x5f666c),
+            white = new T.MeshPhongMaterial({
+              color: 0xf3f5f7,
+              specular: 0x999999,
+              shininess: 40,
+            });
+          const tubeGlass = new T.MeshPhongMaterial({
+            color: 0x13283d,
+            specular: 0x9bbad6,
+            shininess: 100,
+          });
+          // --- 1,000 litre stainless steel drum on an angle-iron stand, no cover
+          const TX = 20.5,
+            TZ = 19.0,
+            R = 1.65,
+            H0 = 2.0;
+          [
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1],
+          ].forEach((o) => {
+            const x = TX + o[0] * 1.3,
+              z = TZ + o[1] * 1.3;
+            bx(x - 0.09, x + 0.09, 0, H0, z - 0.09, z + 0.09, S.char);
+            bx(x - 0.3, x + 0.3, 0, 0.12, z - 0.3, z + 0.3, M.sill);
+          });
+          [
+            [-1.3, 0],
+            [1.3, 0],
+          ].forEach((o) =>
+            bx(
+              TX + o[0] - 0.06,
+              TX + o[0] + 0.06,
+              H0 - 0.12,
+              H0,
+              TZ - 1.4,
+              TZ + 1.4,
+              S.char,
+            ),
+          );
+          [
+            [0, -1.3],
+            [0, 1.3],
+          ].forEach((o) =>
+            bx(
+              TX - 1.4,
+              TX + 1.4,
+              H0 - 0.12,
+              H0,
+              TZ + o[1] - 0.06,
+              TZ + o[1] + 0.06,
+              S.char,
+            ),
+          );
+          tube(
+            V(TX - 1.3, 0.2, TZ - 1.3),
+            V(TX + 1.3, H0 - 0.2, TZ - 1.3),
+            0.035,
+            S.char,
+          );
+          tube(
+            V(TX + 1.3, 0.2, TZ + 1.3),
+            V(TX - 1.3, H0 - 0.2, TZ + 1.3),
+            0.035,
+            S.char,
+          );
+          const body = new T.Mesh(new T.CylinderGeometry(R, R, 3.9, 48), steel);
+          body.position.set(TX, H0 + 1.95, TZ);
+          body.castShadow = true;
+          CUR.add(body);
+          [0.7, 1.95, 3.2].forEach((h) => {
+            const ring = new T.Mesh(
+              new T.CylinderGeometry(R + 0.04, R + 0.04, 0.1, 48),
+              steel,
+            );
+            ring.position.set(TX, H0 + h, TZ);
+            CUR.add(ring);
+          });
+          const dome = new T.Mesh(
+            new T.SphereGeometry(R, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+            steel,
+          );
+          dome.scale.y = 0.3;
+          dome.position.set(TX, H0 + 3.9, TZ);
+          dome.castShadow = true;
+          CUR.add(dome);
+          cyl(TX, TZ, 0.42, H0 + 4.35, H0 + 4.5, steel);
+          cyl(TX, TZ, 0.06, H0 + 4.5, H0 + 4.62, S.char); // manhole cover and knob
+          tube(
+            V(TX + R + 0.05, H0 + 0.5, TZ - 0.5),
+            V(TX + R + 0.05, H0 + 3.7, TZ - 0.5),
+            0.06,
+            pipe,
+          );
+          tube(
+            V(TX + R + 0.05, H0 + 3.7, TZ - 0.5),
+            V(TX + R - 0.4, H0 + 3.9, TZ - 0.5),
+            0.06,
+            pipe,
+          ); // inlet pipe up the side
+          tube(
+            V(TX - R - 0.05, H0 + 0.3, TZ + 0.6),
+            V(TX - R - 0.05, 0.3, TZ + 0.6),
+            0.06,
+            pipe,
+          ); // outlet pipe down
+          tube(
+            V(TX - R - 0.05, 0.3, TZ + 0.6),
+            V(16.0, 0.3, TZ + 0.6),
+            0.06,
+            pipe,
+          ); // supply run towards the heater
+          // --- evacuated-tube solar water heater, 24 tubes, tilted 28 degrees to the south
+          const cx = 13.5,
+            tilt = (28 * Math.PI) / 180,
+            topZ = 15.2,
+            topY = 3.1,
+            tl = 4.7;
+          const tk = new T.Mesh(
+            new T.CylinderGeometry(0.5, 0.5, 5.0, 28),
+            white,
+          );
+          tk.rotation.z = Math.PI / 2;
+          tk.position.set(cx, topY, topZ);
+          tk.castShadow = true;
+          CUR.add(tk); // insulated horizontal tank
+          [-2.5, 2.5].forEach(
+            (dx) =>
+              (cyl(
+                cx + dx,
+                topZ,
+                0.52,
+                topY - 0.03,
+                topY + 0.03,
+                S.char,
+              ).rotation.z = Math.PI / 2),
+          );
+          const dy = tl * Math.sin(tilt),
+            dz = tl * Math.cos(tilt);
+          for (let i = 0; i < 24; i++) {
+            const x = cx - 2.3 + i * 0.2,
+              a = V(x, topY - 0.38, topZ + 0.08),
+              b = V(x, topY - 0.38 - dy, topZ + 0.08 + dz);
+            tube(a, b, 0.085, tubeGlass);
+            ball(b.x, b.y, b.z, 0.085, tubeGlass, 1);
+          }
+          const refl = new T.Mesh(new T.BoxGeometry(4.9, 0.03, tl), white);
+          refl.position.set(
+            cx,
+            topY - 0.38 - dy / 2 - 0.17,
+            topZ + 0.08 + dz / 2,
+          );
+          refl.rotation.x = tilt;
+          CUR.add(refl); // white reflector behind the tubes
+          [-2.55, 2.55].forEach((dx) =>
+            tube(
+              V(cx + dx, topY - 0.55, topZ),
+              V(cx + dx, 0.5, topZ + dz + 0.2),
+              0.04,
+              galv,
+            ),
+          ); // side rails
+          [-2.4, 2.4].forEach((dx) => {
+            cyl(cx + dx, topZ, 0.04, 0, topY - 0.5, galv);
+            cyl(cx + dx, topZ + dz + 0.2, 0.04, 0, 0.5, galv);
+          }); // legs
+          tube(
+            V(cx - 2.55, 0.5, topZ + dz + 0.2),
+            V(cx + 2.55, 0.5, topZ + dz + 0.2),
+            0.04,
+            galv,
+          );
+        })();
         bed(23.3, 25.4, 3.4, 10.4, 1.1);
         bed(23.3, 25.4, 11.4, 16.6, 1.1);
         bed(23.3, 25.4, 17.6, 22.8, 1.1); // roof garden along the east parapet
