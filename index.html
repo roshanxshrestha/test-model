@@ -381,6 +381,84 @@
         const floor = (x0, x1, z0, z1, m) =>
           box(x0, x1, -0.05, 0.04, z0, z1, m);
         const DOOR = (a, b) => [a, b, 0, 7];
+        // north boundary runs at an angle (3'-2" drop over 31'-2"); the north walls follow it, all other walls stay square
+        const NS = 3.2 / 31.17,
+          NA = Math.atan(NS),
+          NC = 0.08,
+          NT = 0.377; // slope, angle (about 5.9 degrees), gap to the boundary, wall thickness
+        const zoN = (x) => NS * x + NC,
+          ziN = (x) => zoN(x) + NT; // outer and inner face of the north wall
+        function slantWall(x0, x1, hh, dz0, dz1, m) {
+          const sh = new T.Shape();
+          sh.moveTo(x0, zoN(x0) + dz0);
+          sh.lineTo(x1, zoN(x1) + dz0);
+          sh.lineTo(x1, zoN(x1) + dz1);
+          sh.lineTo(x0, zoN(x0) + dz1);
+          sh.closePath();
+          const g = new T.ExtrudeGeometry(sh, {
+            depth: hh,
+            bevelEnabled: false,
+          });
+          g.rotateX(Math.PI / 2);
+          g.translate(0, hh, 0);
+          const me = new T.Mesh(g, m || M.wall);
+          me.castShadow = me.receiveShadow = true;
+          CUR.add(me);
+          CUR.add(new T.LineSegments(new T.EdgesGeometry(g), lineMat));
+        }
+        function floorN(x0, x1, zS, m) {
+          // floor whose north edge follows the slanted wall
+          const sh = new T.Shape();
+          sh.moveTo(x0, ziN(x0) - 0.02);
+          sh.lineTo(x1, ziN(x1) - 0.02);
+          sh.lineTo(x1, zS);
+          sh.lineTo(x0, zS);
+          sh.closePath();
+          const g = new T.ExtrudeGeometry(sh, {
+            depth: 0.09,
+            bevelEnabled: false,
+          });
+          g.rotateX(Math.PI / 2);
+          g.translate(0, 0.04, 0);
+          const me = new T.Mesh(g, m);
+          me.receiveShadow = true;
+          CUR.add(me);
+        }
+        function slabN() {
+          // first and second floor slab of the north block
+          const sh = new T.Shape();
+          sh.moveTo(7.625, zoN(7.625));
+          sh.lineTo(25.875, zoN(25.875));
+          sh.lineTo(25.875, 13.45);
+          sh.lineTo(7.625, 13.45);
+          sh.closePath();
+          const g = new T.ExtrudeGeometry(sh, {
+            depth: 0.45,
+            bevelEnabled: false,
+          });
+          g.rotateX(Math.PI / 2);
+          g.translate(0, -0.05, 0);
+          const me = new T.Mesh(g, M.sill);
+          me.receiveShadow = true;
+          CUR.add(me);
+        }
+        function alignNorth(oldZ, xa, fn) {
+          // runs fn with coordinates drawn against a square wall at z = oldZ, laid along the slanted wall instead
+          const g = new T.Group(),
+            c = Math.cos(NA),
+            s = Math.sin(NA);
+          g.rotation.y = -NA;
+          g.position.set(
+            xa - (xa * c - oldZ * s),
+            0,
+            ziN(xa) - (xa * s + oldZ * c),
+          );
+          const prev = CUR;
+          prev.add(g);
+          CUR = g;
+          fn();
+          CUR = prev;
+        }
 
         // ---------- site ----------
         const plot = [
@@ -409,8 +487,8 @@
 
         CUR = G0;
         // ---------- floors ----------
-        floor(8.0, 13.0, 1.875, 8.125, M.toilet);
-        floor(13.5, 25.5, 3.075, 13.075, M.wood);
+        floorN(8.0, 13.0, 8.125, M.toilet);
+        floorN(13.5, 25.5, 13.075, M.wood);
         floor(10.575, 13.5, 8.5, 13.075, M.lobby);
         floor(10.575, 15.4, 13.075, 23.1, M.lobby);
         floor(2.675, 10.575, 13.075, 23.1, M.stair);
@@ -443,14 +521,14 @@
 
         // ---------- walls (9 ft) with door and window gaps ----------
         // toilet
-        wall(7.625, 13.375, 1.5, 1.875);
-        wall(7.625, 8.0, 1.875, 8.125, [[4.0, 6.0, 4.5, 6.5]]); // toilet west window, 2 ft, high sill
-        wall(13.0, 13.375, 1.875, 8.125);
+        slantWall(7.625, 25.875, 9, 0, NT, M.wall); // north wall follows the slanted boundary
+        wall(7.625, 8.0, 1.28, 8.125, [[4.0, 6.0, 4.5, 6.5]]); // toilet west window, 2 ft, high sill
+        wall(13.0, 13.375, 1.75, 8.125);
         wall(7.625, 13.375, 8.125, 8.5, [DOOR(8.0, 10.2)]); // washroom door moved to the west end of the south wall: it now opens to the outside yard strip, west of the inner wall
         // west passage door
         wall(10.2, 10.575, 8.5, 13.075, [DOOR(10.0, 12.5)]); // D2, 2'-6"
         // living
-        wall(13.375, 25.875, 2.725, 3.075);
+        // (north wall of the living room is part of the slanted wall above)
         wall(25.5, 25.875, 3.075, 13.075, [
           [5.075, 8.075, 3.5, 7.5],
           [8.075, 11.075, 3.5, 7.5],
@@ -659,39 +737,42 @@
         }
 
         // ----- living room: TV wall on the north wall, seating facing it (interior x 13.5-25.5, z 3.075-13.075) -----
-        bx(13.5, 15.0, 0, 9, 3.075, 3.1, S.dkwood); // slatted walnut panel with floating shelves
-        for (let i = 0; i < 12; i++)
-          bx(13.52 + i * 0.12, 13.59 + i * 0.12, 0, 9, 3.1, 3.22, S.walnut);
-        [3.6, 5.0].forEach((y) =>
-          bx(13.5, 15.0, y, y + 0.1, 3.22, 3.95, S.walnut2),
-        );
-        ball(14.5, 4.15, 3.55, 0.4, S.cream, 1.2);
-        cyl(13.9, 3.55, 0.12, 3.7, 4.2, S.sage, 0.08);
-        cyl(14.2, 3.55, 0.22, 5.1, 5.5, S.pot, 0.2);
-        ball(14.2, 5.9, 3.55, 0.4, S.leaf, 1.0);
-        bx(14.0, 14.06, 4.6, 5.1, 3.45, 3.5, S.leaf2);
-        ball(14.8, 5.4, 3.6, 0.22, S.cream, 1.2);
-        [0, 1, 2, 3].forEach((i) =>
+        alignNorth(3.075, 13.5, () => {
+          // TV wall laid along the slanted north wall
+          bx(13.5, 15.0, 0, 9, 3.075, 3.1, S.dkwood); // slatted walnut panel with floating shelves
+          for (let i = 0; i < 12; i++)
+            bx(13.52 + i * 0.12, 13.59 + i * 0.12, 0, 9, 3.1, 3.22, S.walnut);
+          [3.6, 5.0].forEach((y) =>
+            bx(13.5, 15.0, y, y + 0.1, 3.22, 3.95, S.walnut2),
+          );
+          ball(14.5, 4.15, 3.55, 0.4, S.cream, 1.2);
+          cyl(13.9, 3.55, 0.12, 3.7, 4.2, S.sage, 0.08);
+          cyl(14.2, 3.55, 0.22, 5.1, 5.5, S.pot, 0.2);
+          ball(14.2, 5.9, 3.55, 0.4, S.leaf, 1.0);
+          bx(14.0, 14.06, 4.6, 5.1, 3.45, 3.5, S.leaf2);
+          ball(14.8, 5.4, 3.6, 0.22, S.cream, 1.2);
+          [0, 1, 2, 3].forEach((i) =>
+            bx(
+              15.1 + i * 1.875,
+              15.1 + (i + 1) * 1.875 - 0.03,
+              0.9,
+              1.9,
+              3.075,
+              4.175,
+              i % 2 ? S.walnut2 : S.walnut,
+            ),
+          ); // floating console, 7.5 ft
           bx(
-            15.1 + i * 1.875,
-            15.1 + (i + 1) * 1.875 - 0.03,
-            0.9,
-            1.9,
-            3.075,
-            4.175,
-            i % 2 ? S.walnut2 : S.walnut,
-          ),
-        ); // floating console, 7.5 ft
-        bx(
-          15.2,
-          22.5,
-          0.8,
-          0.86,
-          3.2,
-          4.0,
-          new T.MeshBasicMaterial({ color: 0xffc27a }),
-        ); // warm light under the console
-        bx(17.0, 21.0, 3.0, 5.3, 3.075, 3.2, S.tv); // wall-mounted TV, 4 ft wide
+            15.2,
+            22.5,
+            0.8,
+            0.86,
+            3.2,
+            4.0,
+            new T.MeshBasicMaterial({ color: 0xffc27a }),
+          ); // warm light under the console
+          bx(17.0, 21.0, 3.0, 5.3, 3.075, 3.2, S.tv); // wall-mounted TV, 4 ft wide
+        });
         bx(15.4, 23.4, 0.04, 0.1, 5.0, 10.8, S.jute); // jute rug
         cyl(19.0, 8.275, 1.1, 1.15, 1.3, S.walnut); // chunky round coffee table, 2.2 ft
         [0, 2.094, 4.189].forEach((a) =>
@@ -742,7 +823,7 @@
         bx(22.9, 24.8, 1.4, 2.1, 6.825, 7.125, S.walnut);
         bx(22.9, 24.8, 1.4, 2.1, 9.025, 9.325, S.walnut);
         // cabinet-style home temple (mandir) in the north-east corner of the living room: walnut base cabinet, open shrine with lattice side and arched front, brass idols and lamp, small pagoda roof
-        (function () {
+        alignNorth(3.075, 25.5, () => {
           const x0 = 23.3,
             x1 = 25.5,
             z0 = 3.075,
@@ -802,7 +883,7 @@
           CUR.add(roof);
           cyl(cm - 0.1, zm + 0.1, 0.04, 7.0, 7.25, copper);
           ball(cm - 0.1, 7.32, zm + 0.1, 0.09, copper, 1.4); // finial
-        })();
+        });
         cyl(24.4, 11.8, 0.7, 1.7, 1.78, S.walnut);
         cyl(24.4, 11.8, 0.08, 0, 1.7, S.walnut); // round side table with a lamp, beside the lounge chair
         cyl(24.4, 11.8, 0.18, 1.78, 2.3, S.brass, 0.12);
@@ -974,20 +1055,22 @@
         M.toilet.map = tz;
         M.toilet.color.set(0xffffff);
         M.toilet.needsUpdate = true; // terrazzo floor
-        tiles(8.06, 13.0, 0, 4.2, 1.875, 1.935);
-        tiles(8.0, 8.06, 0, 4.2, 1.935, 8.125); // sage tile to 4 ft 2 in
-        tiles(12.94, 13.0, 0, 4.2, 1.935, 8.125);
+        alignNorth(1.875, 8.0, () => {
+          tiles(8.06, 13.0, 0, 4.2, 1.875, 1.935);
+          bx(8.06, 12.94, 4.2, 4.3, 1.935, 2.35, S.walnut); // wood ledge above the tile
+          bx(9.6, 10.8, 0.55, 1.35, 1.935, 3.75, S.white);
+          bx(9.55, 10.85, 1.35, 1.45, 2.3, 3.75, S.white); // wall-hung WC
+          bx(9.85, 10.55, 3.2, 3.9, 1.935, 1.97, S.cream);
+          bx(10.0, 10.2, 3.45, 3.65, 1.97, 1.99, S.brass);
+          bx(10.2, 10.4, 3.45, 3.65, 1.97, 1.99, S.brass);
+          bx(9.5, 10.9, 4.9, 7.0, 1.935, 2.0, S.walnut);
+          bx(9.58, 10.82, 4.98, 6.92, 2.0, 2.02, S.cream); // framed print above the WC
+          cyl(10.2, 2.03, 0.3, 5.6, 5.62, S.terra).rotation.x = Math.PI / 2;
+          bx(9.8, 10.6, 5.1, 5.4, 2.02, 2.04, S.sage);
+        });
+        tiles(8.0, 8.06, 0, 4.2, 1.3, 8.125);
+        tiles(12.94, 13.0, 0, 4.2, 1.8, 8.125);
         tiles(10.2, 12.94, 0, 4.2, 8.065, 8.125);
-        bx(8.06, 12.94, 4.2, 4.3, 1.935, 2.35, S.walnut); // wood ledge above the tile
-        bx(9.6, 10.8, 0.55, 1.35, 1.935, 3.75, S.white);
-        bx(9.55, 10.85, 1.35, 1.45, 2.3, 3.75, S.white); // wall-hung WC
-        bx(9.85, 10.55, 3.2, 3.9, 1.935, 1.97, S.cream);
-        bx(10.0, 10.2, 3.45, 3.65, 1.97, 1.99, S.brass);
-        bx(10.2, 10.4, 3.45, 3.65, 1.97, 1.99, S.brass);
-        bx(9.5, 10.9, 4.9, 7.0, 1.935, 2.0, S.walnut);
-        bx(9.58, 10.82, 4.98, 6.92, 2.0, 2.02, S.cream); // framed print above the WC
-        cyl(10.2, 2.03, 0.3, 5.6, 5.62, S.terra).rotation.x = Math.PI / 2;
-        bx(9.8, 10.6, 5.1, 5.4, 2.02, 2.04, S.sage);
         bx(11.9, 12.94, 1.3, 2.5, 3.1, 5.3, S.walnut);
         bx(11.9, 12.94, 2.5, 3.0, 3.1, 5.3, S.white); // floating walnut vanity and white basin
         bx(12.05, 12.8, 3.0, 3.03, 3.3, 5.1, S.steel);
@@ -1006,13 +1089,15 @@
         CUR.add(ring);
         bx(12.75, 12.94, 5.5, 5.58, 5.65, 5.73, S.brass);
         ball(12.6, 5.55, 5.69, 0.22, S.shade, 1); // brass wall light
-        cyl(12.3, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
-        ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
-        bx(12.48, 12.54, 3.3, 4.3, 1.94, 2.0, S.leaf);
-        bx(12.2, 12.26, 3.6, 4.3, 1.94, 2.0, S.leaf2);
-        cyl(9.0, 2.1, 0.12, 4.3, 4.75, S.char);
-        cyl(9.6, 2.1, 0.2, 4.3, 4.6, S.pot, 0.17);
-        ball(9.6, 4.8, 2.1, 0.22, S.leaf, 1.0);
+        alignNorth(1.875, 8.0, () => {
+          cyl(12.3, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
+          ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
+          bx(12.48, 12.54, 3.3, 4.3, 1.94, 2.0, S.leaf);
+          bx(12.2, 12.26, 3.6, 4.3, 1.94, 2.0, S.leaf2);
+          cyl(9.0, 2.1, 0.12, 4.3, 4.75, S.char);
+          cyl(9.6, 2.1, 0.2, 4.3, 4.6, S.pot, 0.17);
+          ball(9.6, 4.8, 2.1, 0.22, S.leaf, 1.0);
+        });
         cyl(8.6, 2.7, 0.38, 0, 0.95, S.pot, 0.32); // snake plant
         [
           [0, 0, 3.3],
@@ -1315,33 +1400,33 @@
         // Shared grid on all floors: cross walls A z 13.075-13.45, B z 23.1-23.475, south wall z 32.392-32.767,
         // north-block west wall x 7.625-8.0, south-block west wall x 8.542-8.917, stair west wall x 2.3-2.675, east wall x 25.5-25.875.
         CUR = G1;
-        slab(7.625, 25.875, 1.5, 13.45);
+        slabN();
         slab(11.0, 25.875, 13.45, 23.475);
         slab(8.542, 25.875, 23.475, 32.767);
-        floor(8.0, 16.0, 1.875, 7.283, M.toilet);
+        floorN(8.0, 16.0, 7.283, M.toilet);
         floor(8.0, 16.5, 7.658, 13.075, M.wood);
-        floor(16.5, 25.5, 3.075, 13.075, M.wood);
-        floor(11.0, 14.4, 13.45, 23.475, M.lobby);
-        floor(14.4, 22.325, 13.45, 23.1, M.wood);
-        floor(14.4, 22.325, 13.075, 13.45, M.wood);
+        floorN(16.5, 25.5, 13.075, M.wood);
+        floor(11.0, 14.205, 13.45, 23.475, M.lobby);
+        floor(14.58, 22.325, 13.45, 23.1, M.wood);
+        floor(14.58, 22.325, 13.075, 13.45, M.wood);
         terraceFloor(22.7, 25.5, 13.45, 23.1);
         floor(14.58, 25.5, 23.475, 32.392, M.wood);
         floor(8.917, 14.2, 26.525, 32.392, M.toilet);
         floor(8.917, 14.2, 23.475, 26.15, M.lobby);
-        wall(7.625, 16.375, 1.5, 1.875);
-        wall(7.625, 8.0, 1.875, 13.075, [[4.0, 6.0, 4.5, 6.5]]); // bath 1 west window, same place as the ground-floor washroom
-        wall(16.0, 16.375, 1.875, 7.658);
+        slantWall(7.625, 25.875, 9, 0, NT, M.wall); // north wall follows the slanted boundary
+        wall(7.625, 8.0, 1.28, 13.075, [[4.0, 6.0, 4.5, 6.5]]); // bath 1 west window, same place as the ground-floor washroom
+        wall(16.0, 16.375, 2.0, 7.658);
         wall(7.625, 16.375, 7.283, 7.658, [DOOR(13.75, 15.95)]); // bath 1 door
-        wall(16.0, 25.875, 2.725, 3.075);
+        // (north wall of bedroom 1 is part of the slanted wall)
         wall(25.5, 25.875, 3.075, 13.45, [
           [5.075, 8.075, 3.5, 7.5],
           [8.075, 11.075, 3.5, 7.5],
         ]); // bedroom 1 east window, same as the floors above and below
-        wall(2.3, 14.4, 13.075, 13.45, [[3.2, 5.4, 5.0, 8.5]]);
+        wall(2.3, 14.58, 13.075, 13.45, [[3.2, 5.4, 5.0, 8.5]]);
         wall(22.325, 25.875, 13.075, 13.45); // wall A: stair window; the wall between the bedroom and the study is removed
-        box(14.4, 22.325, 7.6, 9.0, 13.075, 13.45, M.wall, true); // only a beam stays above the opening, to carry the wall of the floor above
+        box(14.58, 22.325, 7.6, 9.0, 13.075, 13.45, M.wall, true); // only a beam stays above the opening, to carry the wall of the floor above
         wall(2.3, 2.675, 13.45, 23.1);
-        wall(14.025, 14.4, 13.45, 23.1, [DOOR(18.5, 21.0)]); // study door from the corridor; the open corner is closed
+        wall(14.205, 14.58, 13.45, 23.1, [DOOR(18.5, 21.0)]); // study door from the corridor; the open corner is closed
         wall(22.325, 22.7, 13.45, 23.1, [[13.6, 22.95, 0, 7.6]]); // French window: the opening runs the full width of the hall's east wall
         wall(2.3, 11.0, 23.1, 23.475, [[3.2, 5.4, 5.0, 8.5]]); // wall B: stair window; the corridor stays open to the bath
         wall(14.2, 25.875, 23.1, 23.475); // the door from the hall into bedroom 2 is closed
@@ -1349,7 +1434,7 @@
           [23.91, 25.71, 3.0, 7.5],
           [28.4, 30.4, 4.5, 6.5],
         ]); // west windows: corridor window above the ground-floor back door, and the bath 2 window
-        wall(14.2, 14.58, 23.475, 32.392, [DOOR(23.75, 26.1)]); // bedroom 2 door moved to the corridor side (outside the room's hall wall)
+        wall(14.205, 14.58, 23.475, 32.392, [DOOR(23.75, 26.1)]); // bedroom 2 door moved to the corridor side (outside the room's hall wall)
         wall(8.542, 14.2, 26.15, 26.525, [DOOR(11.3, 13.2)]); // bath 2 door
         wall(25.5, 25.875, 23.475, 32.392, [[24.93, 30.93, 3, 7.5, true]]); // bedroom 2 east window: one single window, not split    // bedroom 2 east windows, same as the kitchen below
         wall(8.542, 25.875, 32.392, 32.767);
@@ -1359,20 +1444,22 @@
           bx(10.95, 11.05, 0, 3.3, z - 0.04, z + 0.04, S.walnut),
         ); // guard at the stair void
         // bath 1: sage tile, terrazzo, wall-hung WC, floating vanity
-        tiles(8.06, 15.94, 0, 4.2, 1.875, 1.935);
-        tiles(8.0, 8.06, 0, 4.2, 1.935, 7.283);
-        tiles(15.94, 16.0, 0, 4.2, 1.935, 7.283);
-        tiles(8.06, 13.75, 0, 4.2, 7.223, 7.283);
-        bx(8.06, 15.94, 4.2, 4.3, 1.935, 2.3, S.walnut);
-        cyl(14.9, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
-        ball(14.9, 4.95, 2.1, 0.3, S.leaf2, 1.0);
-        bx(10.5, 11.9, 4.9, 7.0, 1.935, 2.0, S.walnut);
-        bx(10.58, 11.82, 4.98, 6.92, 2.0, 2.02, S.cream);
-        cyl(11.2, 2.03, 0.3, 5.9, 5.92, S.terra).rotation.x = Math.PI / 2;
-        inGroup(0, 1.935, 0, () => {
-          wc(11.3);
-          vanity(14.6);
+        alignNorth(1.875, 8.0, () => {
+          tiles(8.06, 15.94, 0, 4.2, 1.875, 1.935);
+          bx(8.06, 15.94, 4.2, 4.3, 1.935, 2.3, S.walnut);
+          cyl(14.9, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
+          ball(14.9, 4.95, 2.1, 0.3, S.leaf2, 1.0);
+          bx(10.5, 11.9, 4.9, 7.0, 1.935, 2.0, S.walnut);
+          bx(10.58, 11.82, 4.98, 6.92, 2.0, 2.02, S.cream);
+          cyl(11.2, 2.03, 0.3, 5.9, 5.92, S.terra).rotation.x = Math.PI / 2;
+          inGroup(0, 1.935, 0, () => {
+            wc(11.3);
+            vanity(14.6);
+          });
         });
+        tiles(8.0, 8.06, 0, 4.2, 1.3, 7.283);
+        tiles(15.94, 16.0, 0, 4.2, 2.0, 7.283);
+        tiles(8.06, 13.75, 0, 4.2, 7.223, 7.283);
         bx(9.4, 11.0, 0.04, 0.08, 4.3, 5.1, S.jute);
         // dressing area: walnut wardrobe, counter with mirror
         wardrobe(8.0, 10.0, 7.7, 11.4, "E");
@@ -1464,11 +1551,11 @@
         bx(16.7, 18.3, 1.8, 3.5, 19.4, 19.55, S.char); // desk chair
         cyl(17.5, 20.25, 0.1, 0.4, 1.55, S.steel);
         cyl(17.5, 20.25, 0.7, 0.3, 0.4, S.char);
-        bx(14.4, 14.5, 0, 6.5, 13.9, 18.2, S.walnut);
-        bx(14.5, 15.4, 0, 6.5, 13.9, 14.0, S.walnut);
-        bx(14.5, 15.4, 0, 6.5, 18.1, 18.2, S.walnut); // open bookcase on the west wall
+        bx(14.58, 14.68, 0, 6.5, 13.9, 18.2, S.walnut);
+        bx(14.68, 15.58, 0, 6.5, 13.9, 14.0, S.walnut);
+        bx(14.68, 15.58, 0, 6.5, 18.1, 18.2, S.walnut); // open bookcase on the west wall
         [0.1, 1.8, 3.5, 5.2, 6.44].forEach((y) =>
-          bx(14.5, 15.4, y, y + 0.06, 14.0, 18.1, S.walnut2),
+          bx(14.68, 15.58, y, y + 0.06, 14.0, 18.1, S.walnut2),
         );
         [0.16, 1.86, 3.56, 5.26].forEach((y, i) => {
           let z = 14.1;
@@ -1476,8 +1563,8 @@
             const w = 0.12 + ((k * 7 + i * 3) % 4) * 0.04,
               h = 0.9 + ((k * 5 + i) % 3) * 0.2;
             bx(
-              14.6,
-              15.2,
+              14.78,
+              15.38,
               y,
               y + h,
               z,
@@ -1492,13 +1579,13 @@
           bx(20.2, 21.3, y, y + 0.02, 21.88, 21.9, S.char),
         ); // filing cabinet
         // timber slat screen in front of the dressing counter: it replaces the old wall, with a wide open passage to the east
-        bx(14.4, 17.6, 0, 0.3, 13.1, 13.4, S.stone);
-        for (let x = 14.5; x + 0.14 <= 17.55; x += 0.3)
+        bx(14.58, 17.6, 0, 0.3, 13.1, 13.4, S.stone);
+        for (let x = 14.7; x + 0.14 <= 17.55; x += 0.3)
           bx(x, x + 0.14, 0.3, 7.5, 13.15, 13.35, mat(0x8b6240));
-        bx(14.4, 17.6, 7.5, 7.65, 13.1, 13.4, S.brass);
+        bx(14.58, 17.6, 7.5, 7.65, 13.1, 13.4, S.brass);
         bx(17.5, 17.6, 0.3, 7.5, 13.1, 13.4, S.brass);
         bx(
-          14.5,
+          14.68,
           17.5,
           0.3,
           0.34,
@@ -1532,30 +1619,32 @@
 
         // ================= SECOND FLOOR (floor level 19.0 ft) =================
         CUR = G2;
-        slab(7.625, 25.875, 1.5, 13.45);
+        slabN();
         slab(11.0, 25.875, 13.45, 23.475);
         slab(8.542, 25.875, 23.475, 32.767);
-        floor(8.0, 13.0, 1.875, 9.0, M.toilet);
-        floor(8.0, 13.5, 9.375, 13.075, M.lobby);
-        floor(13.375, 25.5, 3.075, 13.075, M.wood);
-        floor(10.8, 13.9, 13.075, 13.45, M.lobby);
+        floorN(8.0, 13.0, 9.0, M.toilet);
+        floor(8.0, 14.205, 9.375, 13.075, M.lobby);
+        floorN(13.375, 25.5, 9.0, M.wood);
+        floor(13.375, 14.58, 9.0, 9.375, M.wood);
+        floor(14.58, 25.5, 9.375, 13.075, M.wood);
+        floor(10.8, 14.205, 13.075, 13.45, M.lobby);
         floor(11.0, 14.2, 13.45, 23.475, M.lobby);
         floor(14.58, 25.5, 13.45, 23.1, M.wood);
         terraceFloor(8.917, 25.5, 23.475, 32.392);
-        wall(7.625, 13.375, 1.5, 1.875);
-        wall(7.625, 8.0, 1.875, 13.075, [[4.0, 6.0, 4.5, 6.5]]); // toilet west window, same place as the floors below
-        wall(13.0, 13.375, 1.875, 9.375);
-        wall(7.625, 13.375, 9.0, 9.375, [DOOR(10.6, 12.8)]); // toilet door
-        wall(13.375, 25.875, 2.725, 3.075);
+        slantWall(7.625, 25.875, 9, 0, NT, M.wall); // north wall follows the slanted boundary
+        wall(7.625, 8.0, 1.28, 13.075, [[4.0, 6.0, 4.5, 6.5]]); // toilet west window, same place as the floors below
+        wall(13.0, 13.375, 1.75, 9.375);
+        wall(7.625, 14.58, 9.0, 9.375, [DOOR(10.6, 12.8)]); // toilet door
+        // (north wall of the NE bedroom is part of the slanted wall)
         wall(25.5, 25.875, 3.075, 13.45, [
           [5.075, 8.075, 3.5, 7.5],
           [8.075, 11.075, 3.5, 7.5],
         ]); // NE bedroom east window, same as the floors below
         wall(2.3, 10.8, 13.075, 13.45, [[3.2, 5.4, 3.5, 8.0]]);
-        wall(13.9, 25.875, 13.075, 13.45); // wall A, corridor open between
-        wall(13.525, 13.9, 9.375, 13.075, [DOOR(10.1, 12.7)]); // NE bedroom door
+        wall(14.205, 25.875, 13.075, 13.45); // wall A, corridor open between
+        wall(14.205, 14.58, 9.375, 13.075, [DOOR(10.1, 12.7)]); // NE bedroom door
         wall(2.3, 2.675, 13.45, 23.1);
-        wall(14.2, 14.58, 13.45, 23.1, [DOOR(13.75, 16.3)]); // lower bedroom door
+        wall(14.205, 14.58, 13.45, 23.1, [DOOR(13.75, 16.3)]); // lower bedroom door
         wall(25.5, 25.875, 13.45, 23.1, [
           [15.5, 18.275, 3, 7.5],
           [18.275, 21.05, 3, 7.5],
@@ -1572,13 +1661,15 @@
           bx(10.95, 11.05, 0, 3.3, z - 0.04, z + 0.04, S.walnut),
         ); // guard at the stair void
         // toilet
-        tiles(8.06, 12.94, 0, 4.2, 1.875, 1.935);
-        tiles(8.0, 8.06, 0, 4.2, 1.935, 9.0);
-        tiles(12.94, 13.0, 0, 4.2, 1.935, 9.0);
+        alignNorth(1.875, 8.0, () => {
+          tiles(8.06, 12.94, 0, 4.2, 1.875, 1.935);
+          bx(8.06, 12.94, 4.2, 4.3, 1.935, 2.3, S.walnut);
+          cyl(12.3, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
+          ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
+        });
+        tiles(8.0, 8.06, 0, 4.2, 1.3, 9.0);
+        tiles(12.94, 13.0, 0, 4.2, 1.8, 9.0);
         tiles(8.06, 10.6, 0, 4.2, 8.94, 9.0);
-        bx(8.06, 12.94, 4.2, 4.3, 1.935, 2.3, S.walnut);
-        cyl(12.3, 2.1, 0.2, 4.3, 4.7, S.pot, 0.17);
-        ball(12.3, 4.95, 2.1, 0.3, S.leaf2, 1.0);
         inGroup(8.06, 0, Math.PI / 2, () => {
           wc(-3.6);
           vanity(-7.6, false);
@@ -1586,7 +1677,7 @@
         bx(9.6, 11.2, 0.04, 0.08, 4.0, 4.8, S.jute);
         snake(12.4, 2.6);
         // NE bedroom: bed centred on the window, wardrobe on the west
-        wardrobe(13.375, 15.375, 3.1, 8.6, "E");
+        wardrobe(13.375, 15.375, 2.0, 8.6, "E");
         bx(16.8, 23.8, 0.04, 0.1, 5.1, 11.0, S.jute);
         inGroup(25.5, 8.075, -Math.PI / 2, () => bedUnit([-3.1, 3.1]));
         plant(17.6, 3.8, 0.4, 0.9, 3.2);
@@ -1715,14 +1806,13 @@
         // facade details per floor: dark stone plinth (ground) and a timber-slat feature wall on the stair tower (west face)
         CUR = G0;
         [
-          [7.625, 13.375, 1.44, 1.5],
-          [13.375, 25.875, 2.665, 2.725],
-          [25.875, 25.935, 2.725, 13.475],
+          [25.875, 25.935, 2.74, 13.475],
           [25.875, 25.935, 23.1, 32.767],
           [8.542, 25.875, 32.767, 32.827],
           [8.482, 8.542, 23.1, 32.767],
-          [7.565, 7.625, 1.5, 8.5],
+          [7.565, 7.625, 0.86, 8.5],
         ].forEach((r) => bx(r[0], r[1], 0, 1.5, r[2], r[3], S.plinth));
+        slantWall(7.625, 25.875, 1.5, -0.06, 0, S.plinth); // plinth follows the slanted wall
         function slats(z0, z1, h, sill, head) {
           for (let z = z0; z + 0.18 <= z1; z += 0.35) {
             if (false) {
@@ -1739,10 +1829,8 @@
         // roof: flat slab with 3 ft parapet and a water tank
         CUR = G3;
         const roofOutline = [
-          [7.625, 1.5],
-          [13.375, 1.5],
-          [13.375, 2.725],
-          [25.875, 2.725],
+          [7.625, zoN(7.625)],
+          [25.875, zoN(25.875)],
           [25.875, 23.475],
           [2.3, 23.475],
           [2.3, 13.075],
@@ -1758,14 +1846,12 @@
         });
         rg.rotateX(Math.PI / 2);
         CUR.add(new T.Mesh(rg, M.sill));
-        wall(7.625, 13.375, 1.5, 1.875, [], 3);
-        wall(13.0, 13.375, 1.5, 3.075, [], 3);
-        wall(13.375, 25.875, 2.725, 3.075, [], 3);
+        slantWall(7.625, 25.875, 3, 0, NT, M.wall);
         wall(25.5, 25.875, 3.075, 23.475, [], 3);
         wall(2.3, 25.875, 23.1, 23.475, [[8.92, 11.05, 0, 3]], 3);
         wall(2.3, 2.675, 13.075, 23.1, [], 3);
         wall(2.3, 8.0, 13.075, 13.45, [], 3);
-        wall(7.625, 8.0, 1.875, 13.075, [], 3);
+        wall(7.625, 8.0, 1.28, 13.075, [], 3);
         // site
         CUR = G4;
         const PL = [
@@ -2069,7 +2155,7 @@
         );
         cladE(
           25.875,
-          2.725,
+          2.7,
           13.45,
           0,
           9,
@@ -2093,7 +2179,7 @@
         CUR = G1;
         cladE(
           25.875,
-          2.725,
+          2.7,
           13.45,
           0,
           9,
@@ -2133,7 +2219,7 @@
         CUR = G2;
         cladE(
           25.875,
-          2.725,
+          2.7,
           13.45,
           0,
           9,
